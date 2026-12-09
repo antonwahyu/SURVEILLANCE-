@@ -13,6 +13,8 @@
             --muted: #94a3b8;
             --accent: #38bdf8;
             --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
             --input-bg: #0f172a;
         }
 
@@ -31,7 +33,7 @@
         }
 
         .container {
-            max-width: 1080px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
@@ -71,12 +73,12 @@
 
         .main-content {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
+            grid-template-columns: 1.15fr 1fr;
             gap: 20px;
             align-items: start;
         }
 
-        @media (max-width: 860px) {
+        @media (max-width: 900px) {
             .main-content {
                 grid-template-columns: 1fr;
             }
@@ -87,6 +89,7 @@
             border: 1px solid var(--card-border);
             border-radius: 12px;
             padding: 20px;
+            margin-bottom: 18px;
         }
 
         .card-header {
@@ -144,6 +147,7 @@
         }
 
         input,
+        select,
         textarea {
             width: 100%;
             padding: 10px 12px;
@@ -156,6 +160,7 @@
         }
 
         input:focus,
+        select:focus,
         textarea:focus {
             outline: none;
             border-color: var(--accent);
@@ -178,11 +183,11 @@
         }
 
         #reportOutput {
-            min-height: 360px;
+            min-height: 420px;
             resize: vertical;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.85rem;
-            line-height: 1.55;
+            font-size: 0.82rem;
+            line-height: 1.5;
         }
 
         .button-group {
@@ -195,8 +200,8 @@
         .btn {
             border: none;
             border-radius: 8px;
-            padding: 10px 16px;
-            font-size: 0.88rem;
+            padding: 10px 15px;
+            font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
             transition: opacity 0.15s ease;
@@ -209,6 +214,11 @@
         .btn-generate {
             background: var(--accent);
             color: #082f49;
+        }
+
+        .btn-add {
+            background: var(--warning);
+            color: #1f1300;
         }
 
         .btn-reset {
@@ -224,6 +234,51 @@
         .btn-download {
             background: #6366f1;
             color: #ffffff;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 5px 10px;
+            font-size: 0.76rem;
+        }
+
+        .incident-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .incident-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            font-size: 0.84rem;
+        }
+
+        .incident-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .incident-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .empty-state {
+            color: var(--muted);
+            font-size: 0.85rem;
+            padding: 10px 0;
         }
 
         .message {
@@ -249,136 +304,181 @@
             <div class="logo">OLT</div>
             <div>
                 <h1>OLT Report Generator</h1>
-                <p>Follow Up Monitoring & Incident Report</p>
+                <p>Follow Up Monitoring & Incident Report (Multi-Incident & Per Regional)</p>
             </div>
         </header>
 
         <main class="main-content">
 
-            <section class="card">
+            <div>
+                <section class="card">
 
-                <div class="card-header">
-                    <h2>Form Input Incident</h2>
-                    <span class="status">REPORT GENERATOR</span>
-                </div>
-
-                <form id="reportForm">
-
-                    <div class="form-group">
-                        <label for="hostname">HOSTNAME OLT</label>
-                        <input
-                            type="text"
-                            id="hostname"
-                            placeholder="Contoh: JKT-1KYB172.MANGGARAI-RC-OLT-01"
-                        >
+                    <div class="card-header">
+                        <h2>Form Input Incident</h2>
+                        <span class="status">REPORT GENERATOR</span>
                     </div>
 
-                    <div class="form-group">
-                        <label for="incident">NO. INCIDENT</label>
-                        <input
-                            type="text"
-                            id="incident"
-                            placeholder="Masukkan nomor incident"
-                        >
-                    </div>
+                    <form id="reportForm">
 
-                    <div class="form-group">
-                        <label for="petugas">NAMA PETUGAS</label>
-                        <textarea
-                            id="petugas"
-                            rows="2"
-                            placeholder="Masukkan nama perusahaan / petugas"
-                        ></textarea>
-                    </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="regional">REGIONAL / AREA</label>
+                                <select id="regional">
+                                    <option value="RJKT">RJKT</option>
+                                    <option value="RJBB">RJBB</option>
+                                    <option value="RJBT">RJBT</option>
+                                    <option value="RJBTG">RJBTG</option>
+                                    <option value="RSBS">RSBS</option>
+                                    <option value="RSBU">RSBU</option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label for="durasi">DURASI DOWN</label>
-                        <input
-                            type="text"
-                            id="durasi"
-                            placeholder="Contoh: 3 hari 9 jam"
-                        >
-                    </div>
-
-                    <div class="form-row">
+                            <div class="form-group">
+                                <label for="incident">NO. INCIDENT</label>
+                                <input
+                                    type="text"
+                                    id="incident"
+                                    placeholder="Contoh: 26121101623"
+                                >
+                            </div>
+                        </div>
 
                         <div class="form-group">
-                            <label for="tiket">JUMLAH TIKET</label>
+                            <label for="hostname">HOSTNAME OLT</label>
                             <input
-                                type="number"
-                                id="tiket"
-                                min="0"
-                                placeholder="0"
+                                type="text"
+                                id="hostname"
+                                placeholder="Contoh: JKT-1KYB172.MANGGARAI-RC-OLT-01"
                             >
                         </div>
 
                         <div class="form-group">
-                            <label for="impact">POTENSI IMPACT</label>
+                            <label for="petugas">NAMA PETUGAS (KOSONGKAN ATAU ISI - JIKA BELUM ADA)</label>
+                            <textarea
+                                id="petugas"
+                                rows="2"
+                                placeholder="Contoh: PT. TRIMBA ENGINEERING - JKSPM-TRB-MBL04-24/7_DIKY NUGRAHA"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="durasi">DURASI DOWN</label>
                             <input
-                                type="number"
-                                id="impact"
-                                min="0"
-                                placeholder="0"
+                                type="text"
+                                id="durasi"
+                                placeholder="Contoh: 3 hari 9 jam"
                             >
                         </div>
 
+                        <div class="form-row">
+
+                            <div class="form-group">
+                                <label for="tiket">JUMLAH TIKET</label>
+                                <input
+                                    type="number"
+                                    id="tiket"
+                                    min="0"
+                                    placeholder="0"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="impact">POTENSI IMPACT</label>
+                                <input
+                                    type="number"
+                                    id="impact"
+                                    min="0"
+                                    placeholder="0"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rootcause">PRE ROOTCAUSE</label>
+                            <textarea
+                                id="rootcause"
+                                rows="2"
+                                placeholder="Contoh: prosses rejoin core [ FOC CUT]"
+                            ></textarea>
+                        </div>
+
+                        <div class="section-divider">
+                            <h3>Update Progress</h3>
+                            <p>Masukkan perkembangan terakhir incident.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="progress">UPDATE PROGRESS</label>
+                            <textarea
+                                id="progress"
+                                rows="2"
+                                placeholder="Contoh: 09 Dec 2026 19:43 WIB"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="note">NOTE</label>
+                            <textarea
+                                id="note"
+                                rows="2"
+                                placeholder="Contoh: prosses rejoin core"
+                            ></textarea>
+                        </div>
+
+                        <div class="button-group">
+
+                            <button
+                                type="button"
+                                class="btn btn-add"
+                                id="addIncidentBtn"
+                            >
+                                + Tambah Incident
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-generate"
+                                id="generateBtn"
+                            >
+                                Generate Report
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-reset"
+                                id="resetBtn"
+                            >
+                                Reset Form
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2>Daftar Incident Tersimpan</h2>
+                        <span class="status" id="incidentCountBadge">0 ITEM</span>
                     </div>
 
-                    <div class="form-group">
-                        <label for="rootcause">PRE ROOTCAUSE</label>
-                        <textarea
-                            id="rootcause"
-                            rows="3"
-                            placeholder="Masukkan pre rootcause..."
-                        ></textarea>
-                    </div>
-
-                    <div class="section-divider">
-                        <h3>Update Progress</h3>
-                        <p>Masukkan perkembangan terakhir incident.</p>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="progress">UPDATE PROGRESS</label>
-                        <textarea
-                            id="progress"
-                            rows="3"
-                            placeholder="Masukkan update progress..."
-                        ></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="note">NOTE</label>
-                        <textarea
-                            id="note"
-                            rows="2"
-                            placeholder="Masukkan catatan tambahan..."
-                        ></textarea>
+                    <div id="incidentList" class="incident-list">
+                        <p class="empty-state">Belum ada incident ditambahkan ke daftar. Klik "+ Tambah Incident" untuk menambah lebih dari satu data, atau langsung klik "Generate Report" untuk data di form.</p>
                     </div>
 
                     <div class="button-group">
-
                         <button
                             type="button"
-                            class="btn btn-generate"
-                            id="generateBtn"
+                            class="btn btn-danger"
+                            id="clearAllBtn"
                         >
-                            Generate Report
+                            Hapus Semua Daftar
                         </button>
-
-                        <button
-                            type="button"
-                            class="btn btn-reset"
-                            id="resetBtn"
-                        >
-                            Reset Form
-                        </button>
-
                     </div>
-
-                </form>
-
-            </section>
+                </section>
+            </div>
 
             <section class="card result-card">
 
@@ -390,7 +490,7 @@
                 <textarea
                     id="reportOutput"
                     readonly
-                    placeholder="Hasil laporan akan muncul di sini setelah Generate Report..."
+                    placeholder="Hasil laporan gabungan per regional akan muncul di sini setelah Generate Report..."
                 ></textarea>
 
                 <div class="button-group">
@@ -428,12 +528,18 @@
 
     <script>
         const form = document.getElementById("reportForm");
+        const addIncidentBtn = document.getElementById("addIncidentBtn");
         const generateBtn = document.getElementById("generateBtn");
         const resetBtn = document.getElementById("resetBtn");
+        const clearAllBtn = document.getElementById("clearAllBtn");
         const copyBtn = document.getElementById("copyBtn");
         const downloadBtn = document.getElementById("downloadBtn");
         const reportOutput = document.getElementById("reportOutput");
+        const incidentListEl = document.getElementById("incidentList");
+        const incidentCountBadge = document.getElementById("incidentCountBadge");
         const messageEl = document.getElementById("message");
+
+        let incidents = [];
 
         function getVal(id, fallback = "-") {
             const el = document.getElementById(id);
@@ -447,52 +553,150 @@
             messageEl.style.color = isError ? "#f87171" : "#38bdf8";
         }
 
-        function buildReportText() {
-            const hostname = getVal("hostname");
-            const incident = getVal("incident");
-            const petugas = getVal("petugas");
-            const durasi = getVal("durasi");
-            const tiket = getVal("tiket", "0");
-            const impact = getVal("impact", "0");
-            const rootcause = getVal("rootcause");
-            const progress = getVal("progress");
-            const note = getVal("note");
-
-            const timestamp = new Date().toLocaleString("id-ID", {
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
-
-            return [
-                "=== FOLLOW UP MONITORING & INCIDENT REPORT ===",
-                `Waktu Generate : ${timestamp}`,
-                `Hostname OLT   : ${hostname}`,
-                `No. Incident   : ${incident}`,
-                `Nama Petugas   : ${petugas}`,
-                `Durasi Down    : ${durasi}`,
-                `Jumlah Tiket   : ${tiket}`,
-                `Potensi Impact : ${impact}`,
-                "",
-                "[PRE ROOTCAUSE]",
-                rootcause,
-                "",
-                "[UPDATE PROGRESS]",
-                progress,
-                "",
-                "[NOTE]",
-                note
-            ].join("\n");
+        function collectFormData() {
+            return {
+                regional: getVal("regional", "RJKT"),
+                hostname: getVal("hostname"),
+                incident: getVal("incident"),
+                petugas: getVal("petugas"),
+                durasi: getVal("durasi"),
+                tiket: getVal("tiket", "0"),
+                impact: getVal("impact", "0"),
+                rootcause: getVal("rootcause"),
+                progress: getVal("progress"),
+                note: getVal("note")
+            };
         }
 
+        function hasPetugas(petugasVal) {
+            return petugasVal && petugasVal.trim() !== "" && petugasVal.trim() !== "-";
+        }
+
+        function renderIncidentList() {
+            incidentCountBadge.textContent = `${incidents.length} ITEM`;
+
+            if (incidents.length === 0) {
+                incidentListEl.innerHTML = `<p class="empty-state">Belum ada incident ditambahkan ke daftar. Klik "+ Tambah Incident" untuk menambah lebih dari satu data, atau langsung klik "Generate Report" untuk data di form.</p>`;
+                return;
+            }
+
+            incidentListEl.innerHTML = incidents.map((item, index) => `
+                <div class="incident-item">
+                    <div class="incident-meta">
+                        <span class="incident-badge">${item.regional} • INC: ${item.incident}</span>
+                        <span>${item.hostname}</span>
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="removeIncident(${index})">Hapus</button>
+                </div>
+            `).join("");
+        }
+
+        window.removeIncident = function(index) {
+            incidents.splice(index, 1);
+            renderIncidentList();
+            showMessage("Item incident dihapus dari daftar.");
+        };
+
+        function formatSingleIncident(item) {
+            const lines = [
+                `HOSTNAME OLT \t: ${item.hostname}`,
+                `NO. INCIDENT \t: ${item.incident}`,
+                `NAMA PETUGAS \t: ${item.petugas}`,
+                `DURASI DOWN \t: ${item.durasi}`,
+                `JUMLAH TIKET \t: ${item.tiket}`,
+                `POTENSI IMPACT \t: ${item.impact}`,
+                `PRE ROOTCAUSE \t: ${item.rootcause}`,
+                `Update Progress : ${item.progress}`
+            ];
+
+            if (item.note && item.note !== "-") {
+                lines.push(`\t\t NOTE : ${item.note}`);
+            }
+
+            return lines.join("\n");
+        }
+
+        function buildGroupedReport(dataList) {
+            const grouped = new Map();
+
+            dataList.forEach((item) => {
+                if (!grouped.has(item.regional)) {
+                    grouped.set(item.regional, []);
+                }
+                grouped.get(item.regional).push(item);
+            });
+
+            const sections = [];
+
+            grouped.forEach((items, reg) => {
+                const sudahAdaPetugas = items.filter((i) => hasPetugas(i.petugas)).length;
+                const belumAdaPetugas = items.length - sudahAdaPetugas;
+                const totalIncident = items.length;
+
+                const headerBlock = [
+                    "============",
+                    `${reg} ${totalIncident} OLT`,
+                    "============",
+                    `INCIDENT SUDAH ADA PETUGAS : ${sudahAdaPetugas}`,
+                    `INCIDENT BELUM ADA PETUGAS : ${belumAdaPetugas}`,
+                    `TOTAL INCIDENT   : ${totalIncident}`,
+                    ""
+                ].join("\n");
+
+                const bodyBlocks = items.map(formatSingleIncident).join("\n\n");
+                sections.push(`${headerBlock}${bodyBlocks}`);
+            });
+
+            return sections.join("\n");
+        }
+
+        addIncidentBtn.addEventListener("click", () => {
+            const data = collectFormData();
+            if (data.hostname === "-" && data.incident === "-") {
+                showMessage("Isi minimal Hostname OLT atau No. Incident sebelum menambah.", true);
+                return;
+            }
+
+            incidents.push(data);
+            renderIncidentList();
+            showMessage(`Incident (${data.regional} - ${data.incident}) ditambahkan ke daftar.`);
+        });
+
         generateBtn.addEventListener("click", () => {
-            reportOutput.value = buildReportText();
-            showMessage("Laporan berhasil dibuat.");
+            let sourceList = [...incidents];
+            const currentForm = collectFormData();
+            const formHasInput =
+                currentForm.hostname !== "-" ||
+                currentForm.incident !== "-" ||
+                currentForm.petugas !== "-" ||
+                currentForm.durasi !== "-" ||
+                currentForm.rootcause !== "-" ||
+                currentForm.progress !== "-" ||
+                currentForm.note !== "-";
+
+            if (sourceList.length === 0 && formHasInput) {
+                sourceList = [currentForm];
+            }
+
+            if (sourceList.length === 0) {
+                showMessage("Isi form terlebih dahulu atau tambahkan incident ke daftar.", true);
+                return;
+            }
+
+            reportOutput.value = buildGroupedReport(sourceList);
+            showMessage(`Laporan berhasil dibuat (${sourceList.length} incident).`);
         });
 
         resetBtn.addEventListener("click", () => {
             form.reset();
+            showMessage("Kolom form dikosongkan.");
+        });
+
+        clearAllBtn.addEventListener("click", () => {
+            incidents = [];
+            renderIncidentList();
             reportOutput.value = "";
-            showMessage("Form telah direset.");
+            showMessage("Semua daftar incident dan hasil laporan dihapus.");
         });
 
         copyBtn.addEventListener("click", async () => {
@@ -519,20 +723,18 @@
                 return;
             }
 
-            const rawHostname = getVal("hostname", "OLT-REPORT")
-                .replace(/[^a-zA-Z0-9-_]+/g, "_");
             const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
             const url = URL.createObjectURL(blob);
 
             const link = document.createElement("a");
             link.href = url;
-            link.download = `${rawHostname}_report.txt`;
+            link.download = "OLT_Incident_Report.txt";
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
-            showMessage(`File ${rawHostname}_report.txt berhasil diunduh.`);
+            showMessage("File OLT_Incident_Report.txt berhasil diunduh.");
         });
     </script>
 
