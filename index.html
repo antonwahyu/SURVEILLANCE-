@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLT Report Generator</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --input-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding: 18px 20px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #082f49;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.35rem;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;
+        }
+
+        .status {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+        }
+
+        .status-ready {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 540px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92rem;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .section-divider {
+            margin: 20px 0 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--card-border);
+        }
+
+        .section-divider h3 {
+            font-size: 0.98rem;
+            margin-bottom: 2px;
+        }
+
+        .section-divider p {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        #reportOutput {
+            min-height: 360px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn-generate {
+            background: var(--accent);
+            color: #082f49;
+        }
+
+        .btn-reset {
+            background: #334155;
+            color: var(--text);
+        }
+
+        .btn-copy {
+            background: var(--success);
+            color: #052e16;
+        }
+
+        .btn-download {
+            background: #6366f1;
+            color: #ffffff;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            min-height: 20px;
+        }
+
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="logo">OLT</div>
+            <div>
+                <h1>OLT Report Generator</h1>
+                <p>Follow Up Monitoring & Incident Report</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            <section class="card">
+
+                <div class="card-header">
+                    <h2>Form Input Incident</h2>
+                    <span class="status">REPORT GENERATOR</span>
+                </div>
+
+                <form id="reportForm">
+
+                    <div class="form-group">
+                        <label for="hostname">HOSTNAME OLT</label>
+                        <input
+                            type="text"
+                            id="hostname"
+                            placeholder="Contoh: JKT-1KYB172.MANGGARAI-RC-OLT-01"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incident">NO. INCIDENT</label>
+                        <input
+                            type="text"
+                            id="incident"
+                            placeholder="Masukkan nomor incident"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="petugas">NAMA PETUGAS</label>
+                        <textarea
+                            id="petugas"
+                            rows="2"
+                            placeholder="Masukkan nama perusahaan / petugas"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="durasi">DURASI DOWN</label>
+                        <input
+                            type="text"
+                            id="durasi"
+                            placeholder="Contoh: 3 hari 9 jam"
+                        >
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="tiket">JUMLAH TIKET</label>
+                            <input
+                                type="number"
+                                id="tiket"
+                                min="0"
+                                placeholder="0"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="impact">POTENSI IMPACT</label>
+                            <input
+                                type="number"
+                                id="impact"
+                                min="0"
+                                placeholder="0"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rootcause">PRE ROOTCAUSE</label>
+                        <textarea
+                            id="rootcause"
+                            rows="3"
+                            placeholder="Masukkan pre rootcause..."
+                        ></textarea>
+                    </div>
+
+                    <div class="section-divider">
+                        <h3>Update Progress</h3>
+                        <p>Masukkan perkembangan terakhir incident.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="progress">UPDATE PROGRESS</label>
+                        <textarea
+                            id="progress"
+                            rows="3"
+                            placeholder="Masukkan update progress..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="note">NOTE</label>
+                        <textarea
+                            id="note"
+                            rows="2"
+                            placeholder="Masukkan catatan tambahan..."
+                        ></textarea>
+                    </div>
+
+                    <div class="button-group">
+
+                        <button
+                            type="button"
+                            class="btn btn-generate"
+                            id="generateBtn"
+                        >
+                            Generate Report
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-reset"
+                            id="resetBtn"
+                        >
+                            Reset Form
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <section class="card result-card">
+
+                <div class="card-header">
+                    <h2>Hasil Laporan</h2>
+                    <span class="status status-ready">OUTPUT</span>
+                </div>
+
+                <textarea
+                    id="reportOutput"
+                    readonly
+                    placeholder="Hasil laporan akan muncul di sini setelah Generate Report..."
+                ></textarea>
+
+                <div class="button-group">
+
+                    <button
+                        type="button"
+                        class="btn btn-copy"
+                        id="copyBtn"
+                    >
+                        Copy Report
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-download"
+                        id="downloadBtn"
+                    >
+                        Download TXT
+                    </button>
+
+                </div>
+
+                <p id="message" class="message"></p>
+
+            </section>
+
+        </main>
+
+        <footer>
+            <p>OLT Report Generator &copy; 2026</p>
+            <p>Monitoring & Follow Up Incident</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("reportForm");
+        const generateBtn = document.getElementById("generateBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const copyBtn = document.getElementById("copyBtn");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const reportOutput = document.getElementById("reportOutput");
+        const messageEl = document.getElementById("message");
+
+        function getVal(id, fallback = "-") {
+            const el = document.getElementById(id);
+            if (!el) return fallback;
+            const value = el.value.trim();
+            return value !== "" ? value : fallback;
+        }
+
+        function showMessage(text, isError = false) {
+            messageEl.textContent = text;
+            messageEl.style.color = isError ? "#f87171" : "#38bdf8";
+        }
+
+        function buildReportText() {
+            const hostname = getVal("hostname");
+            const incident = getVal("incident");
+            const petugas = getVal("petugas");
+            const durasi = getVal("durasi");
+            const tiket = getVal("tiket", "0");
+            const impact = getVal("impact", "0");
+            const rootcause = getVal("rootcause");
+            const progress = getVal("progress");
+            const note = getVal("note");
+
+            const timestamp = new Date().toLocaleString("id-ID", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+
+            return [
+                "=== FOLLOW UP MONITORING & INCIDENT REPORT ===",
+                `Waktu Generate : ${timestamp}`,
+                `Hostname OLT   : ${hostname}`,
+                `No. Incident   : ${incident}`,
+                `Nama Petugas   : ${petugas}`,
+                `Durasi Down    : ${durasi}`,
+                `Jumlah Tiket   : ${tiket}`,
+                `Potensi Impact : ${impact}`,
+                "",
+                "[PRE ROOTCAUSE]",
+                rootcause,
+                "",
+                "[UPDATE PROGRESS]",
+                progress,
+                "",
+                "[NOTE]",
+                note
+            ].join("\n");
+        }
+
+        generateBtn.addEventListener("click", () => {
+            reportOutput.value = buildReportText();
+            showMessage("Laporan berhasil dibuat.");
+        });
+
+        resetBtn.addEventListener("click", () => {
+            form.reset();
+            reportOutput.value = "";
+            showMessage("Form telah direset.");
+        });
+
+        copyBtn.addEventListener("click", async () => {
+            const text = reportOutput.value.trim();
+            if (!text) {
+                showMessage("Generate report terlebih dahulu sebelum menyalin.", true);
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showMessage("Laporan berhasil disalin ke clipboard.");
+            } catch {
+                reportOutput.select();
+                document.execCommand("copy");
+                showMessage("Laporan berhasil disalin.");
+            }
+        });
+
+        downloadBtn.addEventListener("click", () => {
+            const text = reportOutput.value.trim();
+            if (!text) {
+                showMessage("Generate report terlebih dahulu sebelum mengunduh file TXT.", true);
+                return;
+            }
+
+            const rawHostname = getVal("hostname", "OLT-REPORT")
+                .replace(/[^a-zA-Z0-9-_]+/g, "_");
+            const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${rawHostname}_report.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showMessage(`File ${rawHostname}_report.txt berhasil diunduh.`);
+        });
+    </script>
+
+</body>
+</html>
