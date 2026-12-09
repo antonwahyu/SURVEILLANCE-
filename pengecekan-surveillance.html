@@ -1,1 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengecekan Surveillance</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --input-bg: #0f172a;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 18px 20px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #082f49;
+            font-weight: 800;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.35rem;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;
+        }
+
+        .status {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+        }
+
+        .status-ready {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .check-item {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .check-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .check-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .toggle-btn {
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(34, 197, 94, 0.14);
+            color: var(--text);
+            flex-shrink: 0;
+        }
+
+        .toggle-btn.is-red {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        .detail-box {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .detail-box.show {
+            display: block;
+        }
+
+        .detail-box textarea {
+            min-height: 82px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+        }
+
+        #survResult {
+            min-height: 460px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn-generate {
+            background: var(--accent);
+            color: #082f49;
+        }
+
+        .btn-sync {
+            background: var(--warning);
+            color: #1f1300;
+        }
+
+        .btn-copy {
+            background: var(--success);
+            color: #052e16;
+        }
+
+        .btn-reset {
+            background: #334155;
+            color: var(--text);
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            min-height: 20px;
+        }
+
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="logo">SRV</div>
+            <div>
+                <h1>Pengecekan Surveillance</h1>
+                <p>Monitoring Checklist & Broadcast Status Surveillance</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Form Pengecekan Surveillance</h2>
+                    <span class="status">CHECKLIST</span>
+                </div>
+
+                <label for="waktuPengecekan">TANGGAL & JAM (OTOMATIS SAAT CREATE)</label>
+                <input type="text" id="waktuPengecekan">
+
+                <div class="button-group" style="margin-top: 10px;">
+                    <button type="button" class="btn btn-sync" id="refreshTimeBtn">Update Jam Sekarang</button>
+                    <button type="button" class="btn btn-generate" id="createBtn">Buat Format</button>
+                    <button type="button" class="btn btn-reset" id="resetBtn">Reset Semua</button>
+                </div>
+
+                <div id="checklistContainer" class="checklist"></div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Hasil Pengecekan Surveillance</h2>
+                    <span class="status status-ready">OUTPUT</span>
+                </div>
+
+                <textarea id="survResult" readonly></textarea>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-copy" id="copyBtn">Copy Hasil</button>
+                </div>
+
+                <p id="message" class="message"></p>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>OLT Report Generator &copy; 2026</p>
+            <p>Pengecekan Surveillance</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const items = [
+            { id: 1, label: "1. Pengecekan OLT down", isRed: false, detail: "" },
+            { id: 2, label: "2. Pengecekan BNG Heat / down", isRed: false, detail: "" },
+            { id: 3, label: "3. Pengecekan INET GW Heat / down", isRed: false, detail: "" },
+            { id: 4, label: "4. Pengecekan DHCP Heat / down", isRed: false, detail: "" },
+            { id: 5, label: "5. Pengecekan Radius down", isRed: false, detail: "" },
+            { id: 6, label: "6. Pengecekan  VVIP CUST", isRed: false, detail: "" },
+            { id: 7, label: "7. Pengecekan Link down NOC 5", isRed: false, detail: "" },
+            { id: 8, label: "8. Pengecekan Link down NOC 7", isRed: false, detail: "" },
+            { id: 9, label: "9. Monitoring OLT Terimpact ANDOP", isRed: false, detail: "" }
+        ];
+
+        const waktuInput = document.getElementById("waktuPengecekan");
+        const checklistContainer = document.getElementById("checklistContainer");
+        const survResult = document.getElementById("survResult");
+        const messageEl = document.getElementById("message");
+
+        function getFormattedNowWIB() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Asia/Jakarta",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            }).formatToParts(now);
+
+            const map = {};
+            parts.forEach((p) => {
+                map[p.type] = p.value;
+            });
+
+            return `${map.day}/${map.month}/${map.year} ${map.hour}.${map.minute} WIB`;
+        }
+
+        function showMessage(text, isError = false) {
+            messageEl.textContent = text;
+            messageEl.style.color = isError ? "#f87171" : "#38bdf8";
+        }
+
+        function buildReportText() {
+            const waktu = waktuInput.value.trim() || getFormattedNowWIB();
+            const lines = [
+                `Pengecekan Surveillance ${waktu}`,
+                ""
+            ];
+
+            items.forEach((item) => {
+                const icon = item.isRed ? "🔴" : "🟢";
+                lines.push(`${item.label}\t${icon}`);
+
+                if (item.isRed && item.detail.trim() !== "") {
+                    const detailLines = item.detail.trim().split(/\r?\n/);
+                    detailLines.forEach((dLine) => {
+                        lines.push(dLine);
+                    });
+                }
+            });
+
+            return lines.join("\n");
+        }
+
+        function renderOutput() {
+            survResult.value = buildReportText();
+        }
+
+        function renderChecklist() {
+            checklistContainer.innerHTML = items.map((item, idx) => `
+                <div class="check-item">
+                    <div class="check-top">
+                        <span class="check-title">${item.label}</span>
+                        <button
+                            type="button"
+                            class="toggle-btn ${item.isRed ? "is-red" : ""}"
+                            data-index="${idx}"
+                        >
+                            ${item.isRed ? "🔴 Kendala" : "🟢 Normal"}
+                        </button>
+                    </div>
+                    <div class="detail-box ${item.isRed ? "show" : ""}" id="detail-box-${idx}">
+                        <textarea
+                            data-detail-index="${idx}"
+                            rows="3"
+                        >${item.detail}</textarea>
+                    </div>
+                </div>
+            `).join("");
+
+            checklistContainer.querySelectorAll(".toggle-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.getAttribute("data-index"));
+                    items[idx].isRed = !items[idx].isRed;
+                    renderChecklist();
+                    renderOutput();
+                });
+            });
+
+            checklistContainer.querySelectorAll("textarea[data-detail-index]").forEach((ta) => {
+                ta.addEventListener("input", () => {
+                    const idx = Number(ta.getAttribute("data-detail-index"));
+                    items[idx].detail = ta.value;
+                    renderOutput();
+                });
+            });
+        }
+
+        document.getElementById("refreshTimeBtn").addEventListener("click", () => {
+            waktuInput.value = getFormattedNowWIB();
+            renderOutput();
+            showMessage("Tanggal dan waktu diperbarui otomatis.");
+        });
+
+        document.getElementById("createBtn").addEventListener("click", () => {
+            waktuInput.value = getFormattedNowWIB();
+            renderOutput();
+            showMessage("Format pengecekan surveillance dibuat dengan waktu otomatis terbaru.");
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            items.forEach((item) => {
+                item.isRed = false;
+                item.detail = "";
+            });
+            waktuInput.value = getFormattedNowWIB();
+            renderChecklist();
+            renderOutput();
+            showMessage("Seluruh checklist direset ke 🟢 dan waktu diperbarui.");
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", async () => {
+            const text = survResult.value.trim();
+            if (!text) {
+                showMessage("Belum ada teks untuk disalin.", true);
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                showMessage("Hasil pengecekan surveillance berhasil disalin.");
+            } catch {
+                survResult.select();
+                document.execCommand("copy");
+                showMessage("Hasil pengecekan surveillance berhasil disalin.");
+            }
+        });
+
+        waktuInput.value = getFormattedNowWIB();
+        renderChecklist();
+        renderOutput();
+    </script>
+
+</body>
+</html>
