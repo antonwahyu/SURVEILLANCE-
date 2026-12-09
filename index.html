@@ -304,7 +304,7 @@
             <div class="logo">OLT</div>
             <div>
                 <h1>OLT Report Generator</h1>
-                <p>Follow Up Monitoring & Incident Report (Multi-Incident & Per Regional)</p>
+                <p>Follow Up Monitoring & Incident Report</p>
             </div>
         </header>
 
@@ -335,72 +335,42 @@
 
                             <div class="form-group">
                                 <label for="incident">NO. INCIDENT</label>
-                                <input
-                                    type="text"
-                                    id="incident"
-                                    placeholder="Contoh: 26121101623"
-                                >
+                                <input type="text" id="incident">
                             </div>
                         </div>
 
                         <div class="form-group">
                             <label for="hostname">HOSTNAME OLT</label>
-                            <input
-                                type="text"
-                                id="hostname"
-                                placeholder="Contoh: JKT-1KYB172.MANGGARAI-RC-OLT-01"
-                            >
+                            <input type="text" id="hostname">
                         </div>
 
                         <div class="form-group">
-                            <label for="petugas">NAMA PETUGAS (KOSONGKAN ATAU ISI - JIKA BELUM ADA)</label>
-                            <textarea
-                                id="petugas"
-                                rows="2"
-                                placeholder="Contoh: PT. TRIMBA ENGINEERING - JKSPM-TRB-MBL04-24/7_DIKY NUGRAHA"
-                            ></textarea>
+                            <label for="petugas">NAMA PETUGAS</label>
+                            <textarea id="petugas" rows="2"></textarea>
                         </div>
 
                         <div class="form-group">
                             <label for="durasi">DURASI DOWN</label>
-                            <input
-                                type="text"
-                                id="durasi"
-                                placeholder="Contoh: 3 hari 9 jam"
-                            >
+                            <input type="text" id="durasi">
                         </div>
 
                         <div class="form-row">
 
                             <div class="form-group">
                                 <label for="tiket">JUMLAH TIKET</label>
-                                <input
-                                    type="number"
-                                    id="tiket"
-                                    min="0"
-                                    placeholder="0"
-                                >
+                                <input type="number" id="tiket" min="0">
                             </div>
 
                             <div class="form-group">
                                 <label for="impact">POTENSI IMPACT</label>
-                                <input
-                                    type="number"
-                                    id="impact"
-                                    min="0"
-                                    placeholder="0"
-                                >
+                                <input type="number" id="impact" min="0">
                             </div>
 
                         </div>
 
                         <div class="form-group">
                             <label for="rootcause">PRE ROOTCAUSE</label>
-                            <textarea
-                                id="rootcause"
-                                rows="2"
-                                placeholder="Contoh: prosses rejoin core [ FOC CUT]"
-                            ></textarea>
+                            <textarea id="rootcause" rows="2"></textarea>
                         </div>
 
                         <div class="section-divider">
@@ -410,46 +380,26 @@
 
                         <div class="form-group">
                             <label for="progress">UPDATE PROGRESS</label>
-                            <textarea
-                                id="progress"
-                                rows="2"
-                                placeholder="Contoh: 09 Dec 2026 19:43 WIB"
-                            ></textarea>
+                            <textarea id="progress" rows="2"></textarea>
                         </div>
 
                         <div class="form-group">
                             <label for="note">NOTE</label>
-                            <textarea
-                                id="note"
-                                rows="2"
-                                placeholder="Contoh: prosses rejoin core"
-                            ></textarea>
+                            <textarea id="note" rows="2"></textarea>
                         </div>
 
                         <div class="button-group">
 
-                            <button
-                                type="button"
-                                class="btn btn-add"
-                                id="addIncidentBtn"
-                            >
+                            <button type="button" class="btn btn-add" id="addIncidentBtn">
                                 + Tambah Incident
                             </button>
 
-                            <button
-                                type="button"
-                                class="btn btn-generate"
-                                id="generateBtn"
-                            >
+                            <button type="button" class="btn btn-generate" id="generateBtn">
                                 Generate Report
                             </button>
 
-                            <button
-                                type="button"
-                                class="btn btn-reset"
-                                id="resetBtn"
-                            >
-                                Reset Form
+                            <button type="button" class="btn btn-reset" id="resetBtn">
+                                Clear Form
                             </button>
 
                         </div>
@@ -464,17 +414,11 @@
                         <span class="status" id="incidentCountBadge">0 ITEM</span>
                     </div>
 
-                    <div id="incidentList" class="incident-list">
-                        <p class="empty-state">Belum ada incident ditambahkan ke daftar. Klik "+ Tambah Incident" untuk menambah lebih dari satu data, atau langsung klik "Generate Report" untuk data di form.</p>
-                    </div>
+                    <div id="incidentList" class="incident-list"></div>
 
                     <div class="button-group">
-                        <button
-                            type="button"
-                            class="btn btn-danger"
-                            id="clearAllBtn"
-                        >
-                            Hapus Semua Daftar
+                        <button type="button" class="btn btn-danger" id="clearAllBtn">
+                            Clear Semua
                         </button>
                     </div>
                 </section>
@@ -487,27 +431,15 @@
                     <span class="status status-ready">OUTPUT</span>
                 </div>
 
-                <textarea
-                    id="reportOutput"
-                    readonly
-                    placeholder="Hasil laporan gabungan per regional akan muncul di sini setelah Generate Report..."
-                ></textarea>
+                <textarea id="reportOutput" readonly></textarea>
 
                 <div class="button-group">
 
-                    <button
-                        type="button"
-                        class="btn btn-copy"
-                        id="copyBtn"
-                    >
+                    <button type="button" class="btn btn-copy" id="copyBtn">
                         Copy Report
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn btn-download"
-                        id="downloadBtn"
-                    >
+                    <button type="button" class="btn btn-download" id="downloadBtn">
                         Download TXT
                     </button>
 
@@ -576,7 +508,7 @@
             incidentCountBadge.textContent = `${incidents.length} ITEM`;
 
             if (incidents.length === 0) {
-                incidentListEl.innerHTML = `<p class="empty-state">Belum ada incident ditambahkan ke daftar. Klik "+ Tambah Incident" untuk menambah lebih dari satu data, atau langsung klik "Generate Report" untuk data di form.</p>`;
+                incidentListEl.innerHTML = "";
                 return;
             }
 
@@ -586,7 +518,7 @@
                         <span class="incident-badge">${item.regional} • INC: ${item.incident}</span>
                         <span>${item.hostname}</span>
                     </div>
-                    <button type="button" class="btn btn-danger" onclick="removeIncident(${index})">Hapus</button>
+                    <button type="button" class="btn btn-danger" onclick="removeIncident(${index})">Clear</button>
                 </div>
             `).join("");
         }
@@ -653,13 +585,13 @@
         addIncidentBtn.addEventListener("click", () => {
             const data = collectFormData();
             if (data.hostname === "-" && data.incident === "-") {
-                showMessage("Isi minimal Hostname OLT atau No. Incident sebelum menambah.", true);
+                showMessage("Isi Hostname OLT atau No. Incident terlebih dahulu.", true);
                 return;
             }
 
             incidents.push(data);
             renderIncidentList();
-            showMessage(`Incident (${data.regional} - ${data.incident}) ditambahkan ke daftar.`);
+            showMessage(`Incident (${data.regional} - ${data.incident}) ditambahkan.`);
         });
 
         generateBtn.addEventListener("click", () => {
@@ -679,7 +611,7 @@
             }
 
             if (sourceList.length === 0) {
-                showMessage("Isi form terlebih dahulu atau tambahkan incident ke daftar.", true);
+                showMessage("Isi form atau tambahkan incident terlebih dahulu.", true);
                 return;
             }
 
@@ -689,14 +621,14 @@
 
         resetBtn.addEventListener("click", () => {
             form.reset();
-            showMessage("Kolom form dikosongkan.");
+            showMessage("Form dibersihkan.");
         });
 
         clearAllBtn.addEventListener("click", () => {
             incidents = [];
             renderIncidentList();
             reportOutput.value = "";
-            showMessage("Semua daftar incident dan hasil laporan dihapus.");
+            showMessage("Semua daftar dan hasil laporan dibersihkan.");
         });
 
         copyBtn.addEventListener("click", async () => {
