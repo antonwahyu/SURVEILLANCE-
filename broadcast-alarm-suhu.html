@@ -1,1 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BROADCAST ALARM SUHU</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --input-bg: #0f172a;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            padding: 18px 20px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #082f49;
+            font-weight: 800;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.35rem;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .top-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .nav-link.active {
+            background: var(--accent);
+            color: #082f49;
+            border-color: var(--accent);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;
+        }
+
+        .status {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+        }
+
+        .status-ready {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field-box {
+            margin-bottom: 12px;
+        }
+
+        #suhuResult {
+            min-height: 460px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn-generate {
+            background: var(--accent);
+            color: #082f49;
+        }
+
+        .btn-sync {
+            background: var(--warning);
+            color: #1f1300;
+        }
+
+        .btn-copy {
+            background: var(--success);
+            color: #052e16;
+        }
+
+        .btn-reset {
+            background: #334155;
+            color: var(--text);
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            min-height: 20px;
+        }
+
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="logo">SUHU</div>
+            <div>
+                <h1>BROADCAST ALARM SUHU</h1>
+                <p>Generator Broadcast Alarm Environment Perangkat BNG (#envalarm)</p>
+            </div>
+        </header>
+
+        <nav class="top-nav" aria-label="Navigasi Halaman">
+            <a href="./index.html" class="nav-link">Pengecekan Surveillance</a>
+            <a href="./broadcast-vip.html" class="nav-link">BROADCAST GANGGUAN USER VIP</a>
+            <a href="./broadcast-alarm-suhu.html" class="nav-link active">BROADCAST ALARM SUHU</a>
+            <a href="./olt-8-jam.html" class="nav-link">OLT 8 jam</a>
+        </nav>
+
+        <main class="main-content">
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Form Broadcast Alarm Suhu</h2>
+                    <span class="status">#ENVALARM</span>
+                </div>
+
+                <div class="field-box">
+                    <label for="hostnameSuhu">HOSTNAME</label>
+                    <input type="text" id="hostnameSuhu">
+                </div>
+
+                <div class="form-grid">
+                    <div class="field-box">
+                        <label for="tanggalWaktuSuhu">TANGGAL & WAKTU</label>
+                        <input type="text" id="tanggalWaktuSuhu">
+                    </div>
+
+                    <div class="field-box">
+                        <label for="lokasiSuhu">LOKASI</label>
+                        <input type="text" id="lokasiSuhu">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field-box">
+                        <label for="jenisAlarmSuhu">JENIS ALARM</label>
+                        <input type="text" id="jenisAlarmSuhu">
+                    </div>
+
+                    <div class="field-box">
+                        <label for="severitySuhu">SEVERITY</label>
+                        <input type="text" id="severitySuhu">
+                    </div>
+                </div>
+
+                <div class="field-box">
+                    <label for="evidenceSuhu">EVIDENCE</label>
+                    <input type="text" id="evidenceSuhu">
+                </div>
+
+                <div class="field-box">
+                    <label for="rekomendasiSuhu">REKOMENDASI TINDAK LANJUT</label>
+                    <textarea id="rekomendasiSuhu" rows="3"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-sync" id="syncTimeBtn">Update Jam Sekarang</button>
+                    <button type="button" class="btn btn-generate" id="updateBtn">Update Broadcast</button>
+                    <button type="button" class="btn btn-reset" id="resetBtn">Reset Default</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Hasil Broadcast Alarm Suhu</h2>
+                    <span class="status status-ready">OUTPUT</span>
+                </div>
+
+                <textarea id="suhuResult"></textarea>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-copy" id="copyBtn">Copy Hasil</button>
+                </div>
+
+                <p id="message" class="message"></p>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>OLT Report Generator &copy; 2026</p>
+            <p>BROADCAST ALARM SUHU</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const DEFAULT_JENIS_ALARM = "Temperature Increase (OVER 4)";
+        const DEFAULT_SEVERITY = "Warning";
+        const DEFAULT_EVIDENCE = "Capture Kondisi Suhu (Terlampir)";
+        const DEFAULT_REKOMENDASI = "Masih dalam monitoring, mohon diinformasikan apabila terdapat aktifitas/kegiatan pada lokasi perangkat.";
+
+        const hostnameInput = document.getElementById("hostnameSuhu");
+        const tanggalWaktuInput = document.getElementById("tanggalWaktuSuhu");
+        const lokasiInput = document.getElementById("lokasiSuhu");
+        const jenisAlarmInput = document.getElementById("jenisAlarmSuhu");
+        const severityInput = document.getElementById("severitySuhu");
+        const evidenceInput = document.getElementById("evidenceSuhu");
+        const rekomendasiInput = document.getElementById("rekomendasiSuhu");
+        const suhuResult = document.getElementById("suhuResult");
+        const messageEl = document.getElementById("message");
+
+        function getFormattedNowWIB() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Asia/Jakarta",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            }).formatToParts(now);
+
+            const map = {};
+            parts.forEach((p) => {
+                map[p.type] = p.value;
+            });
+
+            return `${map.day}/${map.month}/${map.year} ${map.hour}.${map.minute} WIB`;
+        }
+
+        function showMessage(text, isError = false) {
+            messageEl.textContent = text;
+            messageEl.style.color = isError ? "#f87171" : "#38bdf8";
+        }
+
+        function buildSuhuBroadcast() {
+            const hostname = hostnameInput.value.trim();
+            const tanggalWaktu = tanggalWaktuInput.value.trim();
+            const lokasi = lokasiInput.value.trim();
+            const jenisAlarm = jenisAlarmInput.value.trim() || DEFAULT_JENIS_ALARM;
+            const severity = severityInput.value.trim() || DEFAULT_SEVERITY;
+            const evidence = evidenceInput.value.trim() || DEFAULT_EVIDENCE;
+            const rekomendasi = rekomendasiInput.value.trim() || DEFAULT_REKOMENDASI;
+
+            return [
+                "----------------------------------",
+                "‼️BROADCAST ALARM‼️",
+                "----------------------------------",
+                "",
+                "Yth. Rekan SBU,",
+                "",
+                "Telah terdeteksi Alarm Environment pada perangkat BNG. Berikut informasi yang dapat disampaikan :",
+                "",
+                `Hostname \t: ${hostname}`,
+                `Tanggal & Waktu : ${tanggalWaktu}`,
+                `Lokasi \t\t\t${lokasi}`,
+                `Jenis Alarm \t: ${jenisAlarm}`,
+                `Severity \t ${severity} `,
+                `Evidence \t ${evidence} `,
+                "",
+                "Rekomendasi Tindak Lanjut :",
+                "",
+                rekomendasi,
+                "",
+                "Terima kasih atas perhatian dan kerja samanya.",
+                "",
+                "#envalarm"
+            ].join("\n");
+        }
+
+        function renderOutput() {
+            suhuResult.value = buildSuhuBroadcast();
+        }
+
+        function setDefaultValues(resetAll = false) {
+            if (resetAll) {
+                hostnameInput.value = "";
+                lokasiInput.value = "";
+            }
+            tanggalWaktuInput.value = getFormattedNowWIB();
+            jenisAlarmInput.value = DEFAULT_JENIS_ALARM;
+            severityInput.value = DEFAULT_SEVERITY;
+            evidenceInput.value = DEFAULT_EVIDENCE;
+            rekomendasiInput.value = DEFAULT_REKOMENDASI;
+        }
+
+        [
+            hostnameInput,
+            tanggalWaktuInput,
+            lokasiInput,
+            jenisAlarmInput,
+            severityInput,
+            evidenceInput,
+            rekomendasiInput
+        ].forEach((el) => {
+            el.addEventListener("input", renderOutput);
+        });
+
+        document.getElementById("syncTimeBtn").addEventListener("click", () => {
+            tanggalWaktuInput.value = getFormattedNowWIB();
+            renderOutput();
+            showMessage("Tanggal & waktu diperbarui otomatis.");
+        });
+
+        document.getElementById("updateBtn").addEventListener("click", () => {
+            renderOutput();
+            showMessage("Broadcast alarm suhu diperbarui.");
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            setDefaultValues(true);
+            renderOutput();
+            showMessage("Form dikembalikan ke pengaturan default.");
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", async () => {
+            const text = suhuResult.value;
+            if (!text.trim()) {
+                showMessage("Belum ada teks untuk disalin.", true);
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                showMessage("Broadcast alarm suhu berhasil disalin.");
+            } catch {
+                suhuResult.select();
+                document.execCommand("copy");
+                showMessage("Broadcast alarm suhu berhasil disalin.");
+            }
+        });
+
+        setDefaultValues(false);
+        renderOutput();
+    </script>
+
+</body>
+</html>
