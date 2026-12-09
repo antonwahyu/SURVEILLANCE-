@@ -41,7 +41,7 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             padding: 18px 20px;
             background: var(--card);
             border: 1px solid var(--card-border);
@@ -69,6 +69,48 @@
         .header p {
             color: var(--muted);
             font-size: 0.9rem;
+        }
+
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .nav-btn {
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--muted);
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: #082f49;
+            border-color: var(--accent);
+        }
+
+        .page-panel {
+            display: none;
+        }
+
+        .page-panel.active {
+            display: block;
         }
 
         .main-content {
@@ -190,7 +232,8 @@
             line-height: 1.5;
         }
 
-        #sbuOutput {
+        #sbuOutput,
+        .mono-output {
             min-height: 280px;
             resize: vertical;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -320,20 +363,266 @@
             </div>
         </header>
 
-        <main class="main-content">
+        <nav class="nav-bar" aria-label="Navigasi Halaman">
+            <button type="button" class="nav-btn active" data-target="page-olt">OLT Report Generator</button>
+            <button type="button" class="nav-btn" data-target="page-vip">BROADCAST GANGGUAN USER VIP</button>
+            <button type="button" class="nav-btn" data-target="page-surveillance">Pengecekan Surveillance</button>
+            <button type="button" class="nav-btn" data-target="page-suhu">BROADCAST ALARM Suhu</button>
+        </nav>
 
-            <div>
+        <!-- HALAMAN 1: OLT REPORT GENERATOR -->
+        <div id="page-olt" class="page-panel active">
+            <main class="main-content">
+
+                <div>
+                    <section class="card">
+
+                        <div class="card-header">
+                            <h2>Rekap Header Regional</h2>
+                            <span class="status">HEADER</span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="regional">REGIONAL / AREA</label>
+                                <select id="regional">
+                                    <option value="RJKT">RJKT</option>
+                                    <option value="RJBB">RJBB</option>
+                                    <option value="RJBT">RJBT</option>
+                                    <option value="RJBTG">RJBTG</option>
+                                    <option value="RSBS">RSBS</option>
+                                    <option value="RSBU">RSBU</option>
+                                    <option value="RSBT">RSBT</option>
+                                    <option value="RINT">RINT</option>
+                                    <option value="RKAL">RKAL</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rekapOltCount">JUMLAH OLT HEADER</label>
+                                <input type="number" id="rekapOltCount" min="0">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rekapSudahPetugas">INCIDENT SUDAH ADA PETUGAS</label>
+                                <input type="number" id="rekapSudahPetugas" min="0">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rekapBelumPetugas">INCIDENT BELUM ADA PETUGAS</label>
+                                <input type="number" id="rekapBelumPetugas" min="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rekapTotalIncident">TOTAL INCIDENT</label>
+                            <input type="number" id="rekapTotalIncident" min="0">
+                        </div>
+
+                        <div class="section-divider">
+                            <h3>Form Input Incident</h3>
+                            <p>Isi detail incident OLT di bawah ini.</p>
+                        </div>
+
+                        <form id="reportForm">
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="incident">NO. INCIDENT</label>
+                                    <input type="text" id="incident">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="durasi">DURASI DOWN</label>
+                                    <input type="text" id="durasi">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hostname">HOSTNAME OLT</label>
+                                <input type="text" id="hostname">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="petugas">NAMA PETUGAS</label>
+                                <textarea id="petugas" rows="2"></textarea>
+                            </div>
+
+                            <div class="form-row">
+
+                                <div class="form-group">
+                                    <label for="tiket">JUMLAH TIKET</label>
+                                    <input type="number" id="tiket" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="impact">POTENSI IMPACT</label>
+                                    <input type="number" id="impact" min="0">
+                                </div>
+
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rootcause">PRE ROOTCAUSE</label>
+                                <select id="rootcause">
+                                    <option value="-">-</option>
+                                    <option value="FO cut">FO cut</option>
+                                    <option value="Pemadaman">Pemadaman</option>
+                                    <option value="Kendala power supply">Kendala power supply</option>
+                                    <option value="UPE down">UPE down</option>
+                                    <option value="Andop">Andop</option>
+                                    <option value="Redaman tinggi (Rx)">Redaman tinggi (Rx)</option>
+                                    <option value="Perangkat hang / rusak">Perangkat hang / rusak</option>
+                                    <option value="Gangguan backbone / uplink">Gangguan backbone / uplink</option>
+                                    <option value="Kesalahan konfigurasi">Kesalahan konfigurasi</option>
+                                    <option value="Pulih tanpa tindakan">Pulih tanpa tindakan</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group hidden" id="rootcauseCustomGroup">
+                                <label for="rootcauseCustom">PRE ROOTCAUSE LAINNYA</label>
+                                <input type="text" id="rootcauseCustom">
+                            </div>
+
+                            <div class="section-divider">
+                                <h3>Update Progress</h3>
+                                <p>Masukkan perkembangan terakhir incident.</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="progress">UPDATE PROGRESS</label>
+                                <textarea id="progress" rows="2"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="note">NOTE</label>
+                                <textarea id="note" rows="2"></textarea>
+                            </div>
+
+                            <div class="button-group">
+
+                                <button type="button" class="btn btn-add" id="addIncidentBtn">
+                                    + Tambah Incident
+                                </button>
+
+                                <button type="button" class="btn btn-generate" id="generateBtn">
+                                    Generate Report
+                                </button>
+
+                                <button type="button" class="btn btn-reset" id="resetBtn">
+                                    Clear Form
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2>Daftar Incident Tersimpan</h2>
+                            <span class="status" id="incidentCountBadge">0 ITEM</span>
+                        </div>
+
+                        <div id="incidentList" class="incident-list"></div>
+
+                        <div class="button-group">
+                            <button type="button" class="btn btn-danger" id="clearAllBtn">
+                                Clear Semua
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <div>
+                    <section class="card result-card">
+
+                        <div class="card-header">
+                            <h2>Hasil Laporan</h2>
+                            <span class="status status-ready">OUTPUT</span>
+                        </div>
+
+                        <textarea id="reportOutput" readonly></textarea>
+
+                        <div class="button-group">
+
+                            <button type="button" class="btn btn-copy" id="copyBtn">
+                                Copy Report
+                            </button>
+
+                            <button type="button" class="btn btn-download" id="downloadBtn">
+                                Download TXT
+                            </button>
+
+                        </div>
+
+                        <p id="message" class="message"></p>
+
+                    </section>
+
+                    <section class="card">
+
+                        <div class="card-header">
+                            <h2>Template Pesan Rekan SBU</h2>
+                            <span class="status">SBU</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sbuTemplateType">JENIS PESAN SBU</label>
+                            <select id="sbuTemplateType">
+                                <option value="olt_up">OLT sudah UP (Cek & Close Tiket)</option>
+                                <option value="olt_down">Kirim Tim — OLT unmonit atau DOWN</option>
+                                <option value="upe_down">Kirim Tim — UPE unmonit atau DOWN</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sbuDetailInput">HOSTNAME / OUTPUT TERMINAL / IMPACT</label>
+                            <textarea id="sbuDetailInput" rows="6"></textarea>
+                        </div>
+
+                        <div class="button-group">
+                            <button type="button" class="btn btn-add" id="addSbuBtn">
+                                + Tambah ke Pesan SBU
+                            </button>
+                            <button type="button" class="btn btn-copy" id="copySbuBtn">
+                                Copy Pesan SBU
+                            </button>
+                            <button type="button" class="btn btn-clear-sbu" id="clearSbuBtn">
+                                Clear Pesan SBU
+                            </button>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 16px; margin-bottom: 0;">
+                            <label for="sbuOutput">HASIL PESAN SBU</label>
+                            <textarea id="sbuOutput"></textarea>
+                        </div>
+
+                        <p id="sbuMessage" class="message"></p>
+
+                    </section>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- HALAMAN 2: BROADCAST GANGGUAN USER VIP -->
+        <div id="page-vip" class="page-panel">
+            <main class="main-content">
                 <section class="card">
-
                     <div class="card-header">
-                        <h2>Rekap Header Regional</h2>
-                        <span class="status">HEADER</span>
+                        <h2>BROADCAST GANGGUAN USER VIP</h2>
+                        <span class="status">VIP</span>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="regional">REGIONAL / AREA</label>
-                            <select id="regional">
+                            <label for="vipRegional">REGIONAL / AREA</label>
+                            <select id="vipRegional">
                                 <option value="RJKT">RJKT</option>
                                 <option value="RJBB">RJBB</option>
                                 <option value="RJBT">RJBT</option>
@@ -347,215 +636,228 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="rekapOltCount">JUMLAH OLT HEADER</label>
-                            <input type="number" id="rekapOltCount" min="0">
+                            <label for="vipIncident">NO. INCIDENT / TIKET</label>
+                            <input type="text" id="vipIncident">
                         </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vipPelanggan">NAMA USER VIP / LAYANAN / SID</label>
+                        <textarea id="vipPelanggan" rows="2"></textarea>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="rekapSudahPetugas">INCIDENT SUDAH ADA PETUGAS</label>
-                            <input type="number" id="rekapSudahPetugas" min="0">
+                            <label for="vipWaktuMulai">WAKTU MULAI GANGGUAN</label>
+                            <input type="text" id="vipWaktuMulai">
                         </div>
 
                         <div class="form-group">
-                            <label for="rekapBelumPetugas">INCIDENT BELUM ADA PETUGAS</label>
-                            <input type="number" id="rekapBelumPetugas" min="0">
+                            <label for="vipStatus">STATUS</label>
+                            <select id="vipStatus">
+                                <option value="DOWN / GANGGUAN">DOWN / GANGGUAN</option>
+                                <option value="ON PROGRESS PENANGANAN">ON PROGRESS PENANGANAN</option>
+                                <option value="RESOLVED / NORMAL">RESOLVED / NORMAL</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="rekapTotalIncident">TOTAL INCIDENT</label>
-                        <input type="number" id="rekapTotalIncident" min="0">
+                        <label for="vipRootcause">ROOTCAUSE / KENDALA</label>
+                        <textarea id="vipRootcause" rows="2"></textarea>
                     </div>
 
-                    <div class="section-divider">
-                        <h3>Form Input Incident</h3>
-                        <p>Isi detail incident OLT di bawah ini.</p>
+                    <div class="form-group">
+                        <label for="vipProgress">UPDATE PROGRESS / TINDAK LANJUT</label>
+                        <textarea id="vipProgress" rows="3"></textarea>
                     </div>
 
-                    <form id="reportForm">
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="incident">NO. INCIDENT</label>
-                                <input type="text" id="incident">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="durasi">DURASI DOWN</label>
-                                <input type="text" id="durasi">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="hostname">HOSTNAME OLT</label>
-                            <input type="text" id="hostname">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="petugas">NAMA PETUGAS</label>
-                            <textarea id="petugas" rows="2"></textarea>
-                        </div>
-
-                        <div class="form-row">
-
-                            <div class="form-group">
-                                <label for="tiket">JUMLAH TIKET</label>
-                                <input type="number" id="tiket" min="0">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="impact">POTENSI IMPACT</label>
-                                <input type="number" id="impact" min="0">
-                            </div>
-
-                        </div>
-
-                        <div class="form-group">
-                            <label for="rootcause">PRE ROOTCAUSE</label>
-                            <select id="rootcause">
-                                <option value="-">-</option>
-                                <option value="FO cut">FO cut</option>
-                                <option value="Pemadaman">Pemadaman</option>
-                                <option value="Kendala power supply">Kendala power supply</option>
-                                <option value="UPE down">UPE down</option>
-                                <option value="Andop">Andop</option>
-                                <option value="Redaman tinggi (Rx)">Redaman tinggi (Rx)</option>
-                                <option value="Perangkat hang / rusak">Perangkat hang / rusak</option>
-                                <option value="Gangguan backbone / uplink">Gangguan backbone / uplink</option>
-                                <option value="Kesalahan konfigurasi">Kesalahan konfigurasi</option>
-                                <option value="Pulih tanpa tindakan">Pulih tanpa tindakan</option>
-                                <option value="Lainnya">Lainnya</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group hidden" id="rootcauseCustomGroup">
-                            <label for="rootcauseCustom">PRE ROOTCAUSE LAINNYA</label>
-                            <input type="text" id="rootcauseCustom">
-                        </div>
-
-                        <div class="section-divider">
-                            <h3>Update Progress</h3>
-                            <p>Masukkan perkembangan terakhir incident.</p>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="progress">UPDATE PROGRESS</label>
-                            <textarea id="progress" rows="2"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="note">NOTE</label>
-                            <textarea id="note" rows="2"></textarea>
-                        </div>
-
-                        <div class="button-group">
-
-                            <button type="button" class="btn btn-add" id="addIncidentBtn">
-                                + Tambah Incident
-                            </button>
-
-                            <button type="button" class="btn btn-generate" id="generateBtn">
-                                Generate Report
-                            </button>
-
-                            <button type="button" class="btn btn-reset" id="resetBtn">
-                                Clear Form
-                            </button>
-
-                        </div>
-
-                    </form>
-
+                    <div class="button-group">
+                        <button type="button" class="btn btn-add" id="addVipBtn">+ Tambah ke Broadcast VIP</button>
+                        <button type="button" class="btn btn-reset" id="clearVipFormBtn">Clear Form</button>
+                    </div>
                 </section>
 
                 <section class="card">
                     <div class="card-header">
-                        <h2>Daftar Incident Tersimpan</h2>
-                        <span class="status" id="incidentCountBadge">0 ITEM</span>
-                    </div>
-
-                    <div id="incidentList" class="incident-list"></div>
-
-                    <div class="button-group">
-                        <button type="button" class="btn btn-danger" id="clearAllBtn">
-                            Clear Semua
-                        </button>
-                    </div>
-                </section>
-            </div>
-
-            <div>
-                <section class="card result-card">
-
-                    <div class="card-header">
-                        <h2>Hasil Laporan</h2>
+                        <h2>Hasil Broadcast Gangguan User VIP</h2>
                         <span class="status status-ready">OUTPUT</span>
                     </div>
 
-                    <textarea id="reportOutput" readonly></textarea>
+                    <textarea id="vipOutput" class="mono-output"></textarea>
 
                     <div class="button-group">
-
-                        <button type="button" class="btn btn-copy" id="copyBtn">
-                            Copy Report
-                        </button>
-
-                        <button type="button" class="btn btn-download" id="downloadBtn">
-                            Download TXT
-                        </button>
-
+                        <button type="button" class="btn btn-copy" id="copyVipBtn">Copy Broadcast VIP</button>
+                        <button type="button" class="btn btn-clear-sbu" id="clearVipOutBtn">Clear Hasil</button>
                     </div>
 
-                    <p id="message" class="message"></p>
+                    <p id="vipMessage" class="message"></p>
+                </section>
+            </main>
+        </div>
 
+        <!-- HALAMAN 3: PENGECEKAN SURVEILLANCE -->
+        <div id="page-surveillance" class="page-panel">
+            <main class="main-content">
+                <section class="card">
+                    <div class="card-header">
+                        <h2>Pengecekan Surveillance</h2>
+                        <span class="status">SURVEILLANCE</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="survRegional">REGIONAL / AREA</label>
+                            <select id="survRegional">
+                                <option value="RJKT">RJKT</option>
+                                <option value="RJBB">RJBB</option>
+                                <option value="RJBT">RJBT</option>
+                                <option value="RJBTG">RJBTG</option>
+                                <option value="RSBS">RSBS</option>
+                                <option value="RSBU">RSBU</option>
+                                <option value="RSBT">RSBT</option>
+                                <option value="RINT">RINT</option>
+                                <option value="RKAL">RKAL</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="survWaktu">WAKTU PENGECEKAN</label>
+                            <input type="text" id="survWaktu">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="survPerangkat">SITE / POP / HOSTNAME (OLT / UPE / LINK)</label>
+                        <input type="text" id="survPerangkat">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="survKondisi">HASIL PENGECEKAN</label>
+                            <select id="survKondisi">
+                                <option value="NORMAL / TERMONITOR">NORMAL / TERMONITOR</option>
+                                <option value="UNMONIT">UNMONIT</option>
+                                <option value="DOWN">DOWN</option>
+                                <option value="REDAMAN / LINK ANOMALI">REDAMAN / LINK ANOMALI</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="survPetugas">PETUGAS / PIC</label>
+                            <input type="text" id="survPetugas">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="survCatatan">DETAIL TEMUAN / OUTPUT / KETERANGAN</label>
+                        <textarea id="survCatatan" rows="4"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-add" id="addSurvBtn">+ Tambah Hasil Cek</button>
+                        <button type="button" class="btn btn-reset" id="clearSurvFormBtn">Clear Form</button>
+                    </div>
                 </section>
 
                 <section class="card">
-
                     <div class="card-header">
-                        <h2>Template Pesan Rekan SBU</h2>
-                        <span class="status">SBU</span>
+                        <h2>Rekap Pengecekan Surveillance</h2>
+                        <span class="status status-ready">OUTPUT</span>
+                    </div>
+
+                    <textarea id="survOutput" class="mono-output"></textarea>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-copy" id="copySurvBtn">Copy Rekap</button>
+                        <button type="button" class="btn btn-clear-sbu" id="clearSurvOutBtn">Clear Hasil</button>
+                    </div>
+
+                    <p id="survMessage" class="message"></p>
+                </section>
+            </main>
+        </div>
+
+        <!-- HALAMAN 4: BROADCAST ALARM SUHU -->
+        <div id="page-suhu" class="page-panel">
+            <main class="main-content">
+                <section class="card">
+                    <div class="card-header">
+                        <h2>BROADCAST ALARM Suhu</h2>
+                        <span class="status">ALARM SUHU</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="suhuRegional">REGIONAL / AREA</label>
+                            <select id="suhuRegional">
+                                <option value="RJKT">RJKT</option>
+                                <option value="RJBB">RJBB</option>
+                                <option value="RJBT">RJBT</option>
+                                <option value="RJBTG">RJBTG</option>
+                                <option value="RSBS">RSBS</option>
+                                <option value="RSBU">RSBU</option>
+                                <option value="RSBT">RSBT</option>
+                                <option value="RINT">RINT</option>
+                                <option value="RKAL">RKAL</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="suhuWaktu">WAKTU ALARM</label>
+                            <input type="text" id="suhuWaktu">
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="sbuTemplateType">JENIS PESAN SBU</label>
-                        <select id="sbuTemplateType">
-                            <option value="olt_up">OLT sudah UP (Cek & Close Tiket)</option>
-                            <option value="olt_down">Kirim Tim — OLT unmonit atau DOWN</option>
-                            <option value="upe_down">Kirim Tim — UPE unmonit atau DOWN</option>
-                        </select>
+                        <label for="suhuLokasi">LOKASI / POP / SITE / PERANGKAT</label>
+                        <input type="text" id="suhuLokasi">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="suhuTerukur">SUHU TERUKUR (°C)</label>
+                            <input type="text" id="suhuTerukur">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="suhuStatus">STATUS ALARM</label>
+                            <select id="suhuStatus">
+                                <option value="HIGH TEMP / ALARM AKTIF">HIGH TEMP / ALARM AKTIF</option>
+                                <option value="ON FOLLOW UP TIM / AC">ON FOLLOW UP TIM / AC</option>
+                                <option value="NORMAL / SUHU TURUN">NORMAL / SUHU TURUN</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="sbuDetailInput">HOSTNAME / OUTPUT TERMINAL / IMPACT</label>
-                        <textarea id="sbuDetailInput" rows="6"></textarea>
+                        <label for="suhuTindakan">TINDAKAN / KETERANGAN</label>
+                        <textarea id="suhuTindakan" rows="3"></textarea>
                     </div>
 
                     <div class="button-group">
-                        <button type="button" class="btn btn-add" id="addSbuBtn">
-                            + Tambah ke Pesan SBU
-                        </button>
-                        <button type="button" class="btn btn-copy" id="copySbuBtn">
-                            Copy Pesan SBU
-                        </button>
-                        <button type="button" class="btn btn-clear-sbu" id="clearSbuBtn">
-                            Clear Pesan SBU
-                        </button>
+                        <button type="button" class="btn btn-add" id="addSuhuBtn">+ Tambah ke Broadcast Suhu</button>
+                        <button type="button" class="btn btn-reset" id="clearSuhuFormBtn">Clear Form</button>
                     </div>
-
-                    <div class="form-group" style="margin-top: 16px; margin-bottom: 0;">
-                        <label for="sbuOutput">HASIL PESAN SBU</label>
-                        <textarea id="sbuOutput"></textarea>
-                    </div>
-
-                    <p id="sbuMessage" class="message"></p>
-
                 </section>
-            </div>
 
-        </main>
+                <section class="card">
+                    <div class="card-header">
+                        <h2>Hasil Broadcast Alarm Suhu</h2>
+                        <span class="status status-ready">OUTPUT</span>
+                    </div>
+
+                    <textarea id="suhuOutput" class="mono-output"></textarea>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-copy" id="copySuhuBtn">Copy Broadcast Suhu</button>
+                        <button type="button" class="btn btn-clear-sbu" id="clearSuhuOutBtn">Clear Hasil</button>
+                    </div>
+
+                    <p id="suhuMessage" class="message"></p>
+                </section>
+            </main>
+        </div>
 
         <footer>
             <p>OLT Report Generator &copy; 2026</p>
@@ -565,6 +867,24 @@
     </div>
 
     <script>
+        // Navigasi Tab Halaman
+        const navButtons = document.querySelectorAll(".nav-btn");
+        const pagePanels = document.querySelectorAll(".page-panel");
+
+        navButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const targetId = btn.getAttribute("data-target");
+
+                navButtons.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+
+                pagePanels.forEach((panel) => {
+                    panel.classList.toggle("active", panel.id === targetId);
+                });
+            });
+        });
+
+        // === HALAMAN 1: OLT REPORT GENERATOR ===
         const form = document.getElementById("reportForm");
         const addIncidentBtn = document.getElementById("addIncidentBtn");
         const generateBtn = document.getElementById("generateBtn");
@@ -941,6 +1261,159 @@
             URL.revokeObjectURL(url);
 
             showMessage("File OLT_Incident_Report.txt berhasil diunduh.");
+        });
+
+        // Helper copy generic
+        async function copyTextareaValue(textareaEl, msgEl, emptyMsg, okMsg) {
+            const text = textareaEl.value.trim();
+            if (!text) {
+                msgEl.textContent = emptyMsg;
+                msgEl.style.color = "#f87171";
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                msgEl.textContent = okMsg;
+                msgEl.style.color = "#38bdf8";
+            } catch {
+                textareaEl.select();
+                document.execCommand("copy");
+                msgEl.textContent = okMsg;
+                msgEl.style.color = "#38bdf8";
+            }
+        }
+
+        // === HALAMAN 2: BROADCAST GANGGUAN USER VIP ===
+        const vipOutput = document.getElementById("vipOutput");
+        const vipMessage = document.getElementById("vipMessage");
+
+        document.getElementById("addVipBtn").addEventListener("click", () => {
+            const block = [
+                "=== BROADCAST GANGGUAN USER VIP ===",
+                `Regional     : ${getVal("vipRegional")}`,
+                `No. Incident : ${getVal("vipIncident")}`,
+                `User / SID   : ${getVal("vipPelanggan")}`,
+                `Waktu Mulai  : ${getVal("vipWaktuMulai")}`,
+                `Status       : ${getVal("vipStatus")}`,
+                `Rootcause    : ${getVal("vipRootcause")}`,
+                `Progress     : ${getVal("vipProgress")}`
+            ].join("\n");
+
+            const current = vipOutput.value.trim();
+            vipOutput.value = current ? `${current}\n\n${block}` : block;
+            vipMessage.textContent = "Broadcast gangguan VIP ditambahkan.";
+            vipMessage.style.color = "#38bdf8";
+        });
+
+        document.getElementById("clearVipFormBtn").addEventListener("click", () => {
+            ["vipIncident", "vipPelanggan", "vipWaktuMulai", "vipRootcause", "vipProgress"].forEach((id) => {
+                document.getElementById(id).value = "";
+            });
+            vipMessage.textContent = "Form VIP dibersihkan.";
+            vipMessage.style.color = "#38bdf8";
+        });
+
+        document.getElementById("copyVipBtn").addEventListener("click", () => {
+            copyTextareaValue(
+                vipOutput,
+                vipMessage,
+                "Belum ada teks broadcast VIP untuk disalin.",
+                "Broadcast VIP berhasil disalin ke clipboard."
+            );
+        });
+
+        document.getElementById("clearVipOutBtn").addEventListener("click", () => {
+            vipOutput.value = "";
+            vipMessage.textContent = "Hasil broadcast VIP dibersihkan.";
+            vipMessage.style.color = "#38bdf8";
+        });
+
+        // === HALAMAN 3: PENGECEKAN SURVEILLANCE ===
+        const survOutput = document.getElementById("survOutput");
+        const survMessage = document.getElementById("survMessage");
+
+        document.getElementById("addSurvBtn").addEventListener("click", () => {
+            const block = [
+                "=== PENGECEKAN SURVEILLANCE ===",
+                `Regional  : ${getVal("survRegional")}`,
+                `Waktu Cek : ${getVal("survWaktu")}`,
+                `Perangkat : ${getVal("survPerangkat")}`,
+                `Kondisi   : ${getVal("survKondisi")}`,
+                `Petugas   : ${getVal("survPetugas")}`,
+                `Catatan   : ${getVal("survCatatan")}`
+            ].join("\n");
+
+            const current = survOutput.value.trim();
+            survOutput.value = current ? `${current}\n\n${block}` : block;
+            survMessage.textContent = "Hasil pengecekan surveillance ditambahkan.";
+            survMessage.style.color = "#38bdf8";
+        });
+
+        document.getElementById("clearSurvFormBtn").addEventListener("click", () => {
+            ["survWaktu", "survPerangkat", "survPetugas", "survCatatan"].forEach((id) => {
+                document.getElementById(id).value = "";
+            });
+            survMessage.textContent = "Form surveillance dibersihkan.";
+            survMessage.style.color = "#38bdf8";
+        });
+
+        document.getElementById("copySurvBtn").addEventListener("click", () => {
+            copyTextareaValue(
+                survOutput,
+                survMessage,
+                "Belum ada rekap surveillance untuk disalin.",
+                "Rekap surveillance berhasil disalin ke clipboard."
+            );
+        });
+
+        document.getElementById("clearSurvOutBtn").addEventListener("click", () => {
+            survOutput.value = "";
+            survMessage.textContent = "Hasil rekap surveillance dibersihkan.";
+            survMessage.style.color = "#38bdf8";
+        });
+
+        // === HALAMAN 4: BROADCAST ALARM SUHU ===
+        const suhuOutput = document.getElementById("suhuOutput");
+        const suhuMessage = document.getElementById("suhuMessage");
+
+        document.getElementById("addSuhuBtn").addEventListener("click", () => {
+            const block = [
+                "=== BROADCAST ALARM SUHU ===",
+                `Regional    : ${getVal("suhuRegional")}`,
+                `Waktu Alarm : ${getVal("suhuWaktu")}`,
+                `Lokasi/Site : ${getVal("suhuLokasi")}`,
+                `Suhu Terukur: ${getVal("suhuTerukur")}`,
+                `Status      : ${getVal("suhuStatus")}`,
+                `Tindakan    : ${getVal("suhuTindakan")}`
+            ].join("\n");
+
+            const current = suhuOutput.value.trim();
+            suhuOutput.value = current ? `${current}\n\n${block}` : block;
+            suhuMessage.textContent = "Broadcast alarm suhu ditambahkan.";
+            suhuMessage.style.color = "#38bdf8";
+        });
+
+        document.getElementById("clearSuhuFormBtn").addEventListener("click", () => {
+            ["suhuWaktu", "suhuLokasi", "suhuTerukur", "suhuTindakan"].forEach((id) => {
+                document.getElementById(id).value = "";
+            });
+            suhuMessage.textContent = "Form alarm suhu dibersihkan.";
+            suhuMessage.style.color = "#38bdf8";
+        });
+
+        document.getElementById("copySuhuBtn").addEventListener("click", () => {
+            copyTextareaValue(
+                suhuOutput,
+                suhuMessage,
+                "Belum ada teks broadcast alarm suhu untuk disalin.",
+                "Broadcast alarm suhu berhasil disalin ke clipboard."
+            );
+        });
+
+        document.getElementById("clearSuhuOutBtn").addEventListener("click", () => {
+            suhuOutput.value = "";
+            suhuMessage.textContent = "Hasil broadcast alarm suhu dibersihkan.";
+            suhuMessage.style.color = "#38bdf8";
         });
     </script>
 
