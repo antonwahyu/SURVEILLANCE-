@@ -602,10 +602,34 @@
             `).join("");
         }
 
+        function syncReportOutput() {
+            if (incidents.length > 0) {
+                reportOutput.value = buildGroupedReport(incidents);
+                return;
+            }
+
+            const currentForm = collectFormData();
+            const formHasInput =
+                currentForm.hostname !== "-" ||
+                currentForm.incident !== "-" ||
+                currentForm.petugas !== "-" ||
+                currentForm.durasi !== "-" ||
+                currentForm.rootcause !== "-" ||
+                currentForm.progress !== "-" ||
+                currentForm.note !== "-" ||
+                currentForm.rekapOltCount !== null ||
+                currentForm.rekapSudahPetugas !== null ||
+                currentForm.rekapBelumPetugas !== null ||
+                currentForm.rekapTotalIncident !== null;
+
+            reportOutput.value = formHasInput ? buildGroupedReport([currentForm]) : "";
+        }
+
         window.removeIncident = function(index) {
             incidents.splice(index, 1);
             renderIncidentList();
-            showMessage("Item incident dihapus dari daftar.");
+            syncReportOutput();
+            showMessage("Item incident dihapus dari daftar dan Hasil Laporan diperbarui.");
         };
 
         function formatSingleIncident(item) {
@@ -711,36 +735,18 @@
 
             incidents.push(data);
             renderIncidentList();
-            showMessage(`Incident (${data.regional} - ${data.incident}) ditambahkan.`);
+            syncReportOutput();
+            showMessage(`Incident (${data.regional} - ${data.incident}) ditambahkan ke Hasil Laporan (${incidents.length} item).`);
         });
 
         generateBtn.addEventListener("click", () => {
-            let sourceList = [...incidents];
-            const currentForm = collectFormData();
-            const formHasInput =
-                currentForm.hostname !== "-" ||
-                currentForm.incident !== "-" ||
-                currentForm.petugas !== "-" ||
-                currentForm.durasi !== "-" ||
-                currentForm.rootcause !== "-" ||
-                currentForm.progress !== "-" ||
-                currentForm.note !== "-" ||
-                currentForm.rekapOltCount !== null ||
-                currentForm.rekapSudahPetugas !== null ||
-                currentForm.rekapBelumPetugas !== null ||
-                currentForm.rekapTotalIncident !== null;
-
-            if (sourceList.length === 0 && formHasInput) {
-                sourceList = [currentForm];
-            }
-
-            if (sourceList.length === 0) {
+            syncReportOutput();
+            if (!reportOutput.value.trim()) {
                 showMessage("Isi form atau tambahkan incident terlebih dahulu.", true);
                 return;
             }
-
-            reportOutput.value = buildGroupedReport(sourceList);
-            showMessage(`Laporan berhasil dibuat (${sourceList.length} incident).`);
+            const count = incidents.length > 0 ? incidents.length : 1;
+            showMessage(`Laporan berhasil dibuat (${count} incident).`);
         });
 
         resetBtn.addEventListener("click", () => {
@@ -760,24 +766,24 @@
         copyBtn.addEventListener("click", async () => {
             const text = reportOutput.value.trim();
             if (!text) {
-                showMessage("Generate report terlebih dahulu sebelum menyalin.", true);
+                showMessage("Tambahkan incident atau generate report terlebih dahulu sebelum menyalin.", true);
                 return;
             }
 
             try {
                 await navigator.clipboard.writeText(text);
-                showMessage("Laporan berhasil disalin ke clipboard.");
+                showMessage("Semua teks laporan berhasil disalin ke clipboard.");
             } catch {
                 reportOutput.select();
                 document.execCommand("copy");
-                showMessage("Laporan berhasil disalin.");
+                showMessage("Semua teks laporan berhasil disalin.");
             }
         });
 
         downloadBtn.addEventListener("click", () => {
             const text = reportOutput.value.trim();
             if (!text) {
-                showMessage("Generate report terlebih dahulu sebelum mengunduh file TXT.", true);
+                showMessage("Tambahkan incident atau generate report terlebih dahulu sebelum mengunduh file TXT.", true);
                 return;
             }
 
