@@ -183,7 +183,7 @@
         }
 
         #reportOutput {
-            min-height: 420px;
+            min-height: 440px;
             resize: vertical;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.82rem;
@@ -275,17 +275,15 @@
             color: var(--accent);
         }
 
-        .empty-state {
-            color: var(--muted);
-            font-size: 0.85rem;
-            padding: 10px 0;
-        }
-
         .message {
             margin-top: 12px;
             font-size: 0.85rem;
             color: var(--accent);
             min-height: 20px;
+        }
+
+        .hidden {
+            display: none;
         }
 
         footer {
@@ -330,6 +328,9 @@
                                     <option value="RJBTG">RJBTG</option>
                                     <option value="RSBS">RSBS</option>
                                     <option value="RSBU">RSBU</option>
+                                    <option value="RSBT">RSBT</option>
+                                    <option value="RINT">RINT</option>
+                                    <option value="RKAL">RKAL</option>
                                 </select>
                             </div>
 
@@ -370,7 +371,54 @@
 
                         <div class="form-group">
                             <label for="rootcause">PRE ROOTCAUSE</label>
-                            <textarea id="rootcause" rows="2"></textarea>
+                            <select id="rootcause">
+                                <option value="-">-</option>
+                                <option value="FO cut">FO cut</option>
+                                <option value="Pemadaman">Pemadaman</option>
+                                <option value="Kendala power supply">Kendala power supply</option>
+                                <option value="UPE down">UPE down</option>
+                                <option value="Andop">Andop</option>
+                                <option value="Redaman tinggi (Rx)">Redaman tinggi (Rx)</option>
+                                <option value="Perangkat hang / rusak">Perangkat hang / rusak</option>
+                                <option value="Gangguan backbone / uplink">Gangguan backbone / uplink</option>
+                                <option value="Kesalahan konfigurasi">Kesalahan konfigurasi</option>
+                                <option value="Pulih tanpa tindakan">Pulih tanpa tindakan</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group hidden" id="rootcauseCustomGroup">
+                            <label for="rootcauseCustom">PRE ROOTCAUSE LAINNYA</label>
+                            <input type="text" id="rootcauseCustom">
+                        </div>
+
+                        <div class="section-divider">
+                            <h3>Rekap Header Regional (Opsional)</h3>
+                            <p>Kosongkan jika ingin dihitung otomatis dari jumlah incident yang ditambahkan.</p>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rekapOltCount">JUMLAH OLT HEADER (CONTOH: 2)</label>
+                                <input type="number" id="rekapOltCount" min="0">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rekapTotalIncident">TOTAL INCIDENT</label>
+                                <input type="number" id="rekapTotalIncident" min="0">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rekapSudahPetugas">INCIDENT SUDAH ADA PETUGAS</label>
+                                <input type="number" id="rekapSudahPetugas" min="0">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rekapBelumPetugas">INCIDENT BELUM ADA PETUGAS</label>
+                                <input type="number" id="rekapBelumPetugas" min="0">
+                            </div>
                         </div>
 
                         <div class="section-divider">
@@ -470,8 +518,20 @@
         const incidentListEl = document.getElementById("incidentList");
         const incidentCountBadge = document.getElementById("incidentCountBadge");
         const messageEl = document.getElementById("message");
+        const rootcauseSelect = document.getElementById("rootcause");
+        const rootcauseCustomGroup = document.getElementById("rootcauseCustomGroup");
+        const rootcauseCustomInput = document.getElementById("rootcauseCustom");
 
         let incidents = [];
+
+        rootcauseSelect.addEventListener("change", () => {
+            if (rootcauseSelect.value === "Lainnya") {
+                rootcauseCustomGroup.classList.remove("hidden");
+            } else {
+                rootcauseCustomGroup.classList.add("hidden");
+                rootcauseCustomInput.value = "";
+            }
+        });
 
         function getVal(id, fallback = "-") {
             const el = document.getElementById(id);
@@ -480,9 +540,24 @@
             return value !== "" ? value : fallback;
         }
 
+        function getOptionalNumber(id) {
+            const el = document.getElementById(id);
+            if (!el || el.value.trim() === "") return null;
+            const parsed = Number(el.value.trim());
+            return Number.isNaN(parsed) ? null : parsed;
+        }
+
         function showMessage(text, isError = false) {
             messageEl.textContent = text;
             messageEl.style.color = isError ? "#f87171" : "#38bdf8";
+        }
+
+        function getRootcauseValue() {
+            const selected = rootcauseSelect.value;
+            if (selected === "Lainnya") {
+                return getVal("rootcauseCustom", "Lainnya");
+            }
+            return selected;
         }
 
         function collectFormData() {
@@ -494,9 +569,13 @@
                 durasi: getVal("durasi"),
                 tiket: getVal("tiket", "0"),
                 impact: getVal("impact", "0"),
-                rootcause: getVal("rootcause"),
+                rootcause: getRootcauseValue(),
                 progress: getVal("progress"),
-                note: getVal("note")
+                note: getVal("note"),
+                rekapOltCount: getOptionalNumber("rekapOltCount"),
+                rekapSudahPetugas: getOptionalNumber("rekapSudahPetugas"),
+                rekapBelumPetugas: getOptionalNumber("rekapBelumPetugas"),
+                rekapTotalIncident: getOptionalNumber("rekapTotalIncident")
             };
         }
 
@@ -548,6 +627,49 @@
             return lines.join("\n");
         }
 
+        function resolveRegionalSummary(items) {
+            const autoSudah = items.filter((i) => hasPetugas(i.petugas)).length;
+            const autoBelum = items.length - autoSudah;
+            const autoTotal = items.length;
+
+            let oltHeaderCount = autoTotal;
+            let sudahPetugas = autoSudah;
+            let belumPetugas = autoBelum;
+            let totalIncident = autoTotal;
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].rekapOltCount !== null) {
+                    oltHeaderCount = items[i].rekapOltCount;
+                    break;
+                }
+            }
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].rekapSudahPetugas !== null) {
+                    sudahPetugas = items[i].rekapSudahPetugas;
+                    break;
+                }
+            }
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].rekapBelumPetugas !== null) {
+                    belumPetugas = items[i].rekapBelumPetugas;
+                    break;
+                }
+            }
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].rekapTotalIncident !== null) {
+                    totalIncident = items[i].rekapTotalIncident;
+                    break;
+                }
+            }
+
+            return {
+                oltHeaderCount,
+                sudahPetugas,
+                belumPetugas,
+                totalIncident
+            };
+        }
+
         function buildGroupedReport(dataList) {
             const grouped = new Map();
 
@@ -561,17 +683,15 @@
             const sections = [];
 
             grouped.forEach((items, reg) => {
-                const sudahAdaPetugas = items.filter((i) => hasPetugas(i.petugas)).length;
-                const belumAdaPetugas = items.length - sudahAdaPetugas;
-                const totalIncident = items.length;
+                const summary = resolveRegionalSummary(items);
 
                 const headerBlock = [
                     "============",
-                    `${reg} ${totalIncident} OLT`,
+                    `${reg} ${summary.oltHeaderCount} OLT`,
                     "============",
-                    `INCIDENT SUDAH ADA PETUGAS : ${sudahAdaPetugas}`,
-                    `INCIDENT BELUM ADA PETUGAS : ${belumAdaPetugas}`,
-                    `TOTAL INCIDENT   : ${totalIncident}`,
+                    `INCIDENT SUDAH ADA PETUGAS : ${summary.sudahPetugas}`,
+                    `INCIDENT BELUM ADA PETUGAS : ${summary.belumPetugas}`,
+                    `TOTAL INCIDENT   : ${summary.totalIncident}`,
                     ""
                 ].join("\n");
 
@@ -604,7 +724,11 @@
                 currentForm.durasi !== "-" ||
                 currentForm.rootcause !== "-" ||
                 currentForm.progress !== "-" ||
-                currentForm.note !== "-";
+                currentForm.note !== "-" ||
+                currentForm.rekapOltCount !== null ||
+                currentForm.rekapSudahPetugas !== null ||
+                currentForm.rekapBelumPetugas !== null ||
+                currentForm.rekapTotalIncident !== null;
 
             if (sourceList.length === 0 && formHasInput) {
                 sourceList = [currentForm];
@@ -621,6 +745,8 @@
 
         resetBtn.addEventListener("click", () => {
             form.reset();
+            rootcauseCustomGroup.classList.add("hidden");
+            rootcauseCustomInput.value = "";
             showMessage("Form dibersihkan.");
         });
 
