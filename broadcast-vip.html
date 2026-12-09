@@ -13,6 +13,7 @@
             --muted: #94a3b8;
             --accent: #38bdf8;
             --success: #22c55e;
+            --danger: #ef4444;
             --warning: #f59e0b;
             --input-bg: #0f172a;
         }
@@ -156,22 +157,6 @@
             color: var(--success);
         }
 
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        @media (max-width: 540px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
         label {
             display: block;
             font-size: 0.78rem;
@@ -182,7 +167,6 @@
         }
 
         input,
-        select,
         textarea {
             width: 100%;
             padding: 9px 12px;
@@ -195,18 +179,63 @@
         }
 
         input:focus,
-        select:focus,
         textarea:focus {
             outline: none;
             border-color: var(--accent);
         }
 
-        #vipOutput {
-            min-height: 360px;
+        .type-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .type-btn {
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .type-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .type-btn.active {
+            background: var(--accent);
+            color: #082f49;
+            border-color: var(--accent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field-box {
+            margin-bottom: 12px;
+        }
+
+        #vipResult {
+            min-height: 440px;
             resize: vertical;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.82rem;
-            line-height: 1.5;
+            line-height: 1.45;
         }
 
         .button-group {
@@ -223,11 +252,16 @@
             font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
+            transition: opacity 0.15s ease;
         }
 
-        .btn-add {
-            background: var(--warning);
-            color: #1f1300;
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn-generate {
+            background: var(--accent);
+            color: #082f49;
         }
 
         .btn-copy {
@@ -246,6 +280,13 @@
             color: var(--accent);
             min-height: 20px;
         }
+
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
     </style>
 </head>
 <body>
@@ -256,7 +297,7 @@
             <div class="logo">VIP</div>
             <div>
                 <h1>BROADCAST GANGGUAN USER VIP</h1>
-                <p>Form & Generator Broadcast Gangguan Pelanggan VIP</p>
+                <p>Generator Narasi Gangguan Pelanggan VIP (LINK LOSS, DYINGGASP, PORT DOWN, OLT DOWN)</p>
             </div>
         </header>
 
@@ -272,50 +313,54 @@
             <section class="card">
                 <div class="card-header">
                     <h2>Form Broadcast Gangguan User VIP</h2>
-                    <span class="status">FORM VIP</span>
+                    <span class="status" id="activeTypeBadge">LINK LOSS</span>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="vipIncident">NO. INCIDENT / TIKET</label>
-                        <input type="text" id="vipIncident">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="vipWaktu">WAKTU MULAI / UPDATE</label>
-                        <input type="text" id="vipWaktu">
-                    </div>
+                <label>PILIH JENIS KENDALA / TOMBOL NARASI</label>
+                <div class="type-group" role="group" aria-label="Pilihan Jenis Gangguan VIP">
+                    <button type="button" class="type-btn active" data-type="LINK LOSS">LINK LOSS</button>
+                    <button type="button" class="type-btn" data-type="DYINGGASP">DYINGGASP</button>
+                    <button type="button" class="type-btn" data-type="PORT DOWN">PORT DOWN</button>
+                    <button type="button" class="type-btn" data-type="OLT DOWN">OLT DOWN</button>
                 </div>
 
-                <div class="form-group">
-                    <label for="vipUser">DATA USER VIP / SID / HOSTNAME</label>
-                    <textarea id="vipUser" rows="3"></textarea>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="vipStatus">STATUS</label>
-                        <select id="vipStatus">
-                            <option value="GANGGUAN / DOWN">GANGGUAN / DOWN</option>
-                            <option value="ON PROGRESS">ON PROGRESS</option>
-                            <option value="NORMAL / RESOLVED">NORMAL / RESOLVED</option>
-                        </select>
+                <div class="form-grid">
+                    <div class="field-box">
+                        <label for="idPelSid">ID PEL / SID</label>
+                        <input type="text" id="idPelSid">
                     </div>
 
-                    <div class="form-group">
-                        <label for="vipRootcause">ROOTCAUSE / KENDALA</label>
-                        <input type="text" id="vipRootcause">
+                    <div class="field-box">
+                        <label for="namaUser">NAMA USER</label>
+                        <input type="text" id="namaUser">
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="vipProgress">UPDATE PROGRESS / TINDAK LANJUT</label>
-                    <textarea id="vipProgress" rows="3"></textarea>
+                <div class="field-box">
+                    <label for="hostname">HOSTNAME</label>
+                    <input type="text" id="hostname">
+                </div>
+
+                <div class="form-grid">
+                    <div class="field-box">
+                        <label for="statusGangguan">STATUS</label>
+                        <input type="text" id="statusGangguan">
+                    </div>
+
+                    <div class="field-box">
+                        <label for="timeDown">TIME DOWN</label>
+                        <input type="text" id="timeDown">
+                    </div>
+                </div>
+
+                <div class="field-box">
+                    <label for="nomorTiket">NOMOR TIKET</label>
+                    <input type="text" id="nomorTiket">
                 </div>
 
                 <div class="button-group">
-                    <button type="button" class="btn btn-add" id="addVipBtn">+ Tambah ke Broadcast</button>
-                    <button type="button" class="btn btn-reset" id="clearVipFormBtn">Clear Form</button>
+                    <button type="button" class="btn btn-generate" id="updateBtn">Update Narasi</button>
+                    <button type="button" class="btn btn-reset" id="resetBtn">Reset Field</button>
                 </div>
             </section>
 
@@ -325,78 +370,177 @@
                     <span class="status status-ready">OUTPUT</span>
                 </div>
 
-                <textarea id="vipOutput"></textarea>
+                <textarea id="vipResult"></textarea>
 
                 <div class="button-group">
-                    <button type="button" class="btn btn-copy" id="copyVipBtn">Copy Broadcast</button>
-                    <button type="button" class="btn btn-reset" id="clearVipOutBtn">Clear Hasil</button>
+                    <button type="button" class="btn btn-copy" id="copyBtn">Copy Hasil</button>
                 </div>
 
-                <p id="vipMessage" class="message"></p>
+                <p id="message" class="message"></p>
             </section>
 
         </main>
 
+        <footer>
+            <p>OLT Report Generator &copy; 2026</p>
+            <p>BROADCAST GANGGUAN USER VIP</p>
+        </footer>
+
     </div>
 
     <script>
-        const vipOutput = document.getElementById("vipOutput");
-        const vipMessage = document.getElementById("vipMessage");
+        const defaultStatusByType = {
+            "LINK LOSS": "LINK LOSS",
+            "DYINGGASP": "DYINGGASP",
+            "PORT DOWN": "PORT DOWN",
+            "OLT DOWN": "OLT DOWN"
+        };
 
-        function valOf(id, fallback = "-") {
-            const v = document.getElementById(id).value.trim();
-            return v !== "" ? v : fallback;
+        let selectedType = "LINK LOSS";
+
+        const badgeEl = document.getElementById("activeTypeBadge");
+        const idPelSidInput = document.getElementById("idPelSid");
+        const namaUserInput = document.getElementById("namaUser");
+        const hostnameInput = document.getElementById("hostname");
+        const statusInput = document.getElementById("statusGangguan");
+        const timeDownInput = document.getElementById("timeDown");
+        const nomorTiketInput = document.getElementById("nomorTiket");
+        const vipResult = document.getElementById("vipResult");
+        const messageEl = document.getElementById("message");
+
+        function showMessage(text, isError = false) {
+            messageEl.textContent = text;
+            messageEl.style.color = isError ? "#f87171" : "#38bdf8";
         }
 
-        document.getElementById("addVipBtn").addEventListener("click", () => {
-            const block = [
-                "=== BROADCAST GANGGUAN USER VIP ===",
-                `Waktu        : ${valOf("vipWaktu")}`,
-                `No. Incident : ${valOf("vipIncident")}`,
-                `User / SID   : ${valOf("vipUser")}`,
-                `Status       : ${valOf("vipStatus")}`,
-                `Rootcause    : ${valOf("vipRootcause")}`,
-                `Progress     : ${valOf("vipProgress")}`
+        function buildVipNarration() {
+            const idPelSid = idPelSidInput.value.trim();
+            const namaUser = namaUserInput.value.trim();
+            const hostname = hostnameInput.value.trim();
+            const status = statusInput.value.trim() || defaultStatusByType[selectedType];
+            const timeDown = timeDownInput.value.trim();
+            const nomorTiket = nomorTiketInput.value.trim();
+
+            let headerBlock = "";
+
+            if (selectedType === "LINK LOSS") {
+                headerBlock = [
+                    "‼️ 👑 BROADCAST GANGGUAN USER VIP 👑 ‼️",
+                    "---",
+                    "",
+                    "Yth. Rekan SBU",
+                    "",
+                    "Kami informasikan bahwa muncul alarm pada perangkat USER VIP RETAIL terdeteksi down dikarenakan ONT Link Loss, dibantu cek ke lokasi"
+                ].join("\n");
+            } else if (selectedType === "DYINGGASP") {
+                headerBlock = [
+                    "‼️ 👑 BROADCAST GANGGUAN USER VIP 👑 ‼️",
+                    "---",
+                    "",
+                    "Yth. Rekan Advance Solver CC",
+                    "",
+                    "Kami informasikan bahwa perangkat USER VIP RETAIL terdeteksi DYINGGASP, mohon dibantu diinformasikan ke user dan apabila user mengalami kendala akan kami bantu buatkan tiket proaktif"
+                ].join("\n");
+            } else if (selectedType === "PORT DOWN") {
+                headerBlock = [
+                    "‼️ 👑 BROADCAST GANGGUAN USER VIP 👑 ‼️",
+                    "---",
+                    "",
+                    "Yth. Rekan Advance Solver CC",
+                    "",
+                    "Kami informasikan bahwa perangkat USER VIP RETAIL terdeteksi down dikarenakan impact PORT DOWN, mohon dibantu diinformasikan ke user bahwa tim akan segera melakukan perbaikan"
+                ].join("\n");
+            } else {
+                headerBlock = [
+                    "‼️ 👑 BROADCAST GANGGUAN USER VIP 👑 ‼️",
+                    "---",
+                    "",
+                    "Yth. Rekan Advance Solver CC",
+                    "",
+                    "Kami informasikan bahwa perangkat USER VIP RETAIL terdeteksi down dikarenakan impact OLT DOWN, mohon dibantu diinformasikan ke user bahwa tim akan segera melakukan perbaikan"
+                ].join("\n");
+            }
+
+            const detailBlock = [
+                `Id pel/SID   \t: ${idPelSid}`,
+                `Nama User \t: ${namaUser}`,
+                `Hostname  \t: ${hostname}`,
+                `Status \t\t: ${status}`,
+                `Time Down\t: ${timeDown}`,
+                `Nomor Tiket \t: ${nomorTiket}`
             ].join("\n");
 
-            const current = vipOutput.value.trim();
-            vipOutput.value = current ? `${current}\n\n${block}` : block;
-            vipMessage.textContent = "Broadcast VIP ditambahkan ke hasil.";
-            vipMessage.style.color = "#38bdf8";
-        });
+            return [
+                headerBlock,
+                "",
+                detailBlock,
+                "",
+                "Terima kasih atas perhatian dan kerja samanya."
+            ].join("\n");
+        }
 
-        document.getElementById("clearVipFormBtn").addEventListener("click", () => {
-            ["vipIncident", "vipWaktu", "vipUser", "vipRootcause", "vipProgress"].forEach((id) => {
-                document.getElementById(id).value = "";
+        function renderOutput() {
+            badgeEl.textContent = selectedType;
+            vipResult.value = buildVipNarration();
+        }
+
+        document.querySelectorAll(".type-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const prevDefault = defaultStatusByType[selectedType];
+                const newType = btn.getAttribute("data-type");
+                const currentStatus = statusInput.value.trim();
+
+                selectedType = newType;
+                document.querySelectorAll(".type-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+
+                if (currentStatus === "" || currentStatus === prevDefault) {
+                    statusInput.value = defaultStatusByType[newType];
+                }
+
+                renderOutput();
+                showMessage(`Narasi diubah ke format ${newType}.`);
             });
-            vipMessage.textContent = "Form VIP dibersihkan.";
-            vipMessage.style.color = "#38bdf8";
         });
 
-        document.getElementById("copyVipBtn").addEventListener("click", async () => {
-            const text = vipOutput.value.trim();
-            if (!text) {
-                vipMessage.textContent = "Belum ada hasil broadcast VIP untuk disalin.";
-                vipMessage.style.color = "#f87171";
+        [idPelSidInput, namaUserInput, hostnameInput, statusInput, timeDownInput, nomorTiketInput].forEach((el) => {
+            el.addEventListener("input", renderOutput);
+        });
+
+        document.getElementById("updateBtn").addEventListener("click", () => {
+            renderOutput();
+            showMessage(`Narasi ${selectedType} diperbarui.`);
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            idPelSidInput.value = "";
+            namaUserInput.value = "";
+            hostnameInput.value = "";
+            statusInput.value = defaultStatusByType[selectedType];
+            timeDownInput.value = "";
+            nomorTiketInput.value = "";
+            renderOutput();
+            showMessage("Seluruh field direset.");
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", async () => {
+            const text = vipResult.value;
+            if (!text.trim()) {
+                showMessage("Belum ada teks untuk disalin.", true);
                 return;
             }
             try {
                 await navigator.clipboard.writeText(text);
-                vipMessage.textContent = "Broadcast VIP berhasil disalin.";
-                vipMessage.style.color = "#38bdf8";
+                showMessage("Broadcast gangguan user VIP berhasil disalin.");
             } catch {
-                vipOutput.select();
+                vipResult.select();
                 document.execCommand("copy");
-                vipMessage.textContent = "Broadcast VIP berhasil disalin.";
-                vipMessage.style.color = "#38bdf8";
+                showMessage("Broadcast gangguan user VIP berhasil disalin.");
             }
         });
 
-        document.getElementById("clearVipOutBtn").addEventListener("click", () => {
-            vipOutput.value = "";
-            vipMessage.textContent = "Hasil broadcast VIP dibersihkan.";
-            vipMessage.style.color = "#38bdf8";
-        });
+        statusInput.value = defaultStatusByType[selectedType];
+        renderOutput();
     </script>
 
 </body>
