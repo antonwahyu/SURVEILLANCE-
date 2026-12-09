@@ -41,7 +41,7 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             padding: 18px 20px;
             background: var(--card);
             border: 1px solid var(--card-border);
@@ -312,31 +312,65 @@
                 <section class="card">
 
                     <div class="card-header">
-                        <h2>Form Input Incident</h2>
-                        <span class="status">REPORT GENERATOR</span>
+                        <h2>Rekap Header Regional</h2>
+                        <span class="status">HEADER</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="regional">REGIONAL / AREA</label>
+                            <select id="regional">
+                                <option value="RJKT">RJKT</option>
+                                <option value="RJBB">RJBB</option>
+                                <option value="RJBT">RJBT</option>
+                                <option value="RJBTG">RJBTG</option>
+                                <option value="RSBS">RSBS</option>
+                                <option value="RSBU">RSBU</option>
+                                <option value="RSBT">RSBT</option>
+                                <option value="RINT">RINT</option>
+                                <option value="RKAL">RKAL</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rekapOltCount">JUMLAH OLT HEADER</label>
+                            <input type="number" id="rekapOltCount" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rekapSudahPetugas">INCIDENT SUDAH ADA PETUGAS</label>
+                            <input type="number" id="rekapSudahPetugas" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rekapBelumPetugas">INCIDENT BELUM ADA PETUGAS</label>
+                            <input type="number" id="rekapBelumPetugas" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rekapTotalIncident">TOTAL INCIDENT</label>
+                        <input type="number" id="rekapTotalIncident" min="0">
+                    </div>
+
+                    <div class="section-divider">
+                        <h3>Form Input Incident</h3>
+                        <p>Isi detail incident OLT di bawah ini.</p>
                     </div>
 
                     <form id="reportForm">
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="regional">REGIONAL / AREA</label>
-                                <select id="regional">
-                                    <option value="RJKT">RJKT</option>
-                                    <option value="RJBB">RJBB</option>
-                                    <option value="RJBT">RJBT</option>
-                                    <option value="RJBTG">RJBTG</option>
-                                    <option value="RSBS">RSBS</option>
-                                    <option value="RSBU">RSBU</option>
-                                    <option value="RSBT">RSBT</option>
-                                    <option value="RINT">RINT</option>
-                                    <option value="RKAL">RKAL</option>
-                                </select>
+                                <label for="incident">NO. INCIDENT</label>
+                                <input type="text" id="incident">
                             </div>
 
                             <div class="form-group">
-                                <label for="incident">NO. INCIDENT</label>
-                                <input type="text" id="incident">
+                                <label for="durasi">DURASI DOWN</label>
+                                <input type="text" id="durasi">
                             </div>
                         </div>
 
@@ -348,11 +382,6 @@
                         <div class="form-group">
                             <label for="petugas">NAMA PETUGAS</label>
                             <textarea id="petugas" rows="2"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="durasi">DURASI DOWN</label>
-                            <input type="text" id="durasi">
                         </div>
 
                         <div class="form-row">
@@ -390,35 +419,6 @@
                         <div class="form-group hidden" id="rootcauseCustomGroup">
                             <label for="rootcauseCustom">PRE ROOTCAUSE LAINNYA</label>
                             <input type="text" id="rootcauseCustom">
-                        </div>
-
-                        <div class="section-divider">
-                            <h3>Rekap Header Regional (Opsional)</h3>
-                            <p>Kosongkan jika ingin dihitung otomatis dari jumlah incident yang ditambahkan.</p>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="rekapOltCount">JUMLAH OLT HEADER (CONTOH: 2)</label>
-                                <input type="number" id="rekapOltCount" min="0">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="rekapTotalIncident">TOTAL INCIDENT</label>
-                                <input type="number" id="rekapTotalIncident" min="0">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="rekapSudahPetugas">INCIDENT SUDAH ADA PETUGAS</label>
-                                <input type="number" id="rekapSudahPetugas" min="0">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="rekapBelumPetugas">INCIDENT BELUM ADA PETUGAS</label>
-                                <input type="number" id="rekapBelumPetugas" min="0">
-                            </div>
                         </div>
 
                         <div class="section-divider">
@@ -610,14 +610,15 @@
 
         function formatSingleIncident(item) {
             const lines = [
-                `HOSTNAME OLT \t: ${item.hostname}`,
-                `NO. INCIDENT \t: ${item.incident}`,
-                `NAMA PETUGAS \t: ${item.petugas}`,
-                `DURASI DOWN \t: ${item.durasi}`,
-                `JUMLAH TIKET \t: ${item.tiket}`,
-                `POTENSI IMPACT \t: ${item.impact}`,
-                `PRE ROOTCAUSE \t: ${item.rootcause}`,
-                `Update Progress : ${item.progress}`
+                `\t\t`,
+                `HOSTNAME OLT\t: ${item.hostname}`,
+                `NO. INCIDENT\t: ${item.incident}`,
+                `NAMA PETUGAS\t: ${item.petugas}`,
+                `DURASI DOWN\t: ${item.durasi}`,
+                `JUMLAH TIKET\t: ${item.tiket}`,
+                `POTENSI IMPACT\t: ${item.impact}`,
+                `PRE ROOTCAUSE\t: ${item.rootcause}`,
+                `Update Progress\t: ${item.progress}`
             ];
 
             if (item.note && item.note !== "-") {
@@ -691,8 +692,7 @@
                     "============",
                     `INCIDENT SUDAH ADA PETUGAS : ${summary.sudahPetugas}`,
                     `INCIDENT BELUM ADA PETUGAS : ${summary.belumPetugas}`,
-                    `TOTAL INCIDENT   : ${summary.totalIncident}`,
-                    ""
+                    `TOTAL INCIDENT   : ${summary.totalIncident}`
                 ].join("\n");
 
                 const bodyBlocks = items.map(formatSingleIncident).join("\n\n");
